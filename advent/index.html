@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодний календарь ОГЭ</title>
+<style>
+:root{
+  --bg:#f3f5fa; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#dde2ec;
+  --accent:#c62f3b; --accent-ink:#fff; --navy:#1f3a68; --sel-bg:#e6edf8;
+  --ok:#1b8a4b; --ok-bg:#e5f5ec; --bad:#cf3a3a; --bad-bg:#fdeaea; --gold:#f2b632;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font-family:inherit}
+.wrap{max-width:540px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:22px;line-height:1.25;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 10px}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:13px}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:16px;line-height:1.2;padding:12px 16px;cursor:pointer;margin-top:10px}
+.btn.secondary{background:var(--sel-bg);color:var(--navy)}
+.btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+input[type=text],input[type=password],textarea{width:100%;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--navy);outline-offset:0;border-color:var(--navy)}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+.note{background:#fff7e0;border:1px solid #f1dc9b;border-radius:12px;padding:10px 12px;font-size:14px;margin:12px 0}
+.preview-bar{background:var(--navy);color:#fff;font-size:13px;text-align:center;padding:8px 12px}
+
+/* auth */
+.tabs{display:flex;gap:6px;background:var(--sel-bg);padding:4px;border-radius:12px;margin-top:12px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:15px;color:var(--navy);cursor:pointer}
+.tabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* home */
+.top{display:flex;align-items:center;gap:10px}
+.top .who{flex:1;min-width:0}
+.top .who b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stars{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;white-space:nowrap}
+.menu{position:relative}
+.menu>button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.menu .drop{position:absolute;right:0;top:50px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);min-width:180px;z-index:5;overflow:hidden}
+.menu .drop button{display:block;width:100%;text-align:left;padding:14px 16px;border:0;background:#fff;font-size:15px;cursor:pointer}
+.garland{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 4px;position:relative}
+.garland::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#9aa6bb}
+.bulb{width:14px;height:14px;border-radius:50%;background:#cfd5df;position:relative;border:2px solid #fff}
+.bulb.on{background:var(--gold);box-shadow:0 0 8px 2px rgba(242,182,50,.8)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(min-width:420px){.doors{grid-template-columns:repeat(4,1fr)}}
+.door{position:relative;aspect-ratio:1/1;border-radius:14px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px;color:var(--ink)}
+.door .dt{font-size:22px;font-weight:800;letter-spacing:.5px}
+.door .ic{font-size:20px}
+.door .st{font-size:12px;color:var(--muted)}
+.door.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.door.done{background:var(--ok-bg);border-color:#b8e3c9}
+.door.locked{background:#eceff4;color:#98a1b2;cursor:default}
+.footer{text-align:center;font-size:12px;color:var(--muted);margin-top:28px}
+
+/* day */
+.back{background:none;border:0;color:var(--navy);font-size:16px;font-weight:600;padding:8px 0;cursor:pointer}
+.kicker{font-size:14px;color:var(--muted);margin-top:4px}
+.instr{background:var(--sel-bg);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px}
+.item{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.item.ok{border-color:var(--ok);background:var(--ok-bg)}
+.item.bad{border-color:var(--bad);background:var(--bad-bg)}
+.answer{margin-top:8px;font-size:14px;color:var(--ok);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:15px;cursor:pointer;color:var(--ink);text-align:left}
+.opt.sel{border-color:var(--navy);background:var(--sel-bg);font-weight:600}
+.opt.right{box-shadow:0 0 0 2px var(--ok) inset}
+.opts.col{flex-direction:column}.opts.col .opt{width:100%}
+.kw{font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--navy);margin-top:6px}
+.gtext{line-height:2.1}
+input.gap{display:inline-block;width:auto;min-width:150px;max-width:100%;padding:4px 8px;margin:0 2px;font-size:16px;border-radius:8px}
+.letters{line-height:2.3;font-size:18px}
+input.ch{width:30px;height:36px;padding:0;text-align:center;font-size:18px;border-radius:7px;margin:0 1px;display:inline-block;vertical-align:middle}
+.tr{font-size:13px;color:var(--muted)}
+.text p{margin:0 0 10px}
+.hints{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* match */
+.pool{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.chip{min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.sel{border-color:var(--navy);background:var(--navy);color:#fff}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pic{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:10px;min-height:112px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--ink)}
+.pic .emoji{font-size:38px;line-height:1}
+.pic .slot{font-size:14px;text-align:center;color:var(--muted);min-height:20px}
+.pic.filled .slot{color:var(--ink);font-weight:600}
+.pic.sel{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.pic.ok{border-color:var(--ok);background:var(--ok-bg)}
+.pic.bad{border-color:var(--bad);background:var(--bad-bg)}
+.pic .answer{text-align:center;margin-top:0}
+
+/* letter */
+.letter{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px}
+.letter .hdr{font-size:13px;color:var(--muted);margin-bottom:8px}
+.frame p{margin:0 0 10px}
+.wfield{margin:4px 0 14px}
+.wfield .err{margin-top:4px}
+.check label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0}
+.check input{width:20px;height:20px;margin-top:2px;flex:none}
+
+/* player */
+.player{border:1.5px dashed #b7c2d6;border-radius:12px;padding:10px 12px;margin:8px 0}
+.player .btn{margin-top:0;background:var(--navy)}
+.player .spk{font-weight:800;font-size:18px;text-align:center;min-height:26px;margin-top:8px}
+.bar{height:6px;background:#e3e7ef;border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--navy)}
+
+/* table */
+.trow{display:grid;grid-template-columns:30px 1fr;gap:6px 10px;align-items:center}
+.trow .n{font-weight:700;color:var(--navy)}
+.trow input{grid-column:2}
+
+/* result */
+.result{border:2px solid var(--gold);background:#fffaf0;border-radius:14px;padding:16px;margin:16px 0;text-align:center}
+.result .big{font-size:30px;font-weight:800}
+
+/* final + cert */
+.minidoors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.mini{border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 2px;text-align:center;cursor:pointer;font-size:13px;color:var(--ink)}
+.mini b{display:block;font-size:15px}
+.mini.sel{border-color:var(--navy);background:var(--sel-bg)}
+.cert{background:#fff;border:2px solid var(--gold);border-radius:16px;padding:20px 16px;text-align:center}
+.cert .nm{font-size:26px;font-weight:800;margin:6px 0 12px}
+.cert table{width:100%;border-collapse:collapse;font-size:15px;text-align:left;margin-top:10px}
+.cert td{padding:7px 4px;border-top:1px solid var(--line)}
+.cert td:last-child{text-align:right;font-weight:600}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.snow i{position:absolute;top:-30px;font-style:normal;color:#9bb6e0;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="wrap" id="app"></div>
+
+<script>
+/* =====================================================================
+   НАСТРОЙКИ
+   ===================================================================== */
+const SB_URL = 'https://cxspflhpnajabhbevqob.supabase.co';
+const SB_KEY = 'sb_publishable_nLE2ZXQkucfe6R3F3Ids-w_ZGCm60xA';
+const CALENDAR = 'ny-2027';
+const SAVE_UNTIL = '2027-01-11';        // с этой даты (по Москве) в базу ничего не пишется
+const TOKEN_KEY = 'advent_ny2027_token';
+
+const QS = new URLSearchParams(location.search);
+const PREVIEW = QS.get('preview') === '1';
+// В режиме просмотра можно «перенестись» в другой день: ?preview=1&today=2026-12-30
+const SIM_TODAY = PREVIEW && /^\d{4}-\d{2}-\d{2}$/.test(QS.get('today') || '') ? QS.get('today') : null;
+
+/* =====================================================================
+   КАРТА АУДИО: окошко → файлы (в папке audio/).
+   Для каждой записи можно указать несколько имён — берётся первое найденное.
+   ===================================================================== */
+const AUDIO = {
+  '2026-12-30': {
+    A: ['audio/listening_30-12_A.mp3', 'audio/Dialog 1.mp3'],
+    B: ['audio/listening_30-12_B.mp3'],
+    C: ['audio/listening_30-12_C.mp3'],
+    D: ['audio/listening_30-12_D.mp3'],
+  },
+  '2027-01-04': ['audio/listening_04-01.mp3', 'audio/listening_06-01.mp3'],
+  // 08.01: сейчас один файл на всех говорящих, без пауз между ними, поэтому подписей «Speaker A…E» нет.
+  // Вариант 1 — пять отдельных файлов (подписи и паузы 2,5 с появятся сами):
+  //   files: ['audio/listening_08-01_A.mp3', 'audio/listening_08-01_B.mp3', ...]
+  // Вариант 2 — один файл + секунда начала каждого говорящего:
+  //   file: [...], marks: [{t:0, label:'Speaker A'}, {t:21, label:'Speaker B'}, ...]
+  '2027-01-08': {
+    file: ['audio/listening_08-01.mp3'],
+    marks: null,
+  },
+};
+
+/* =====================================================================
+   ДНИ И ЗАДАНИЯ (из TASKS.md)
+   ===================================================================== */
+const SECTION = {
+  vocab:{ru:'Лексика', en:'Vocabulary', icon:'🔤'},
+  grammar:{ru:'Грамматика', en:'Grammar', icon:'🧩'},
+  wordform:{ru:'Словообразование', en:'Word formation', icon:'🔧'},
+  reading:{ru:'Чтение', en:'Reading', icon:'📖'},
+  listening:{ru:'Аудирование', en:'Listening', icon:'🎧'},
+  writing:{ru:'Письмо', en:'Writing', icon:'✉️'},
+  bonus:{ru:'Бонус', en:'Bonus', icon:'🎁'},
+  final:{ru:'Финал', en:'Final', icon:'🏆'},
+};
+const I_2028 = 'Преобразуйте слова, напечатанные заглавными буквами, так, чтобы они грамматически соответствовали содержанию текста.';
+const I_2934 = 'Образуйте от слов, напечатанных заглавными буквами, однокоренные слова так, чтобы они грамматически и лексически соответствовали содержанию текста.';
+
+const DAYS = [
+{ date:'2026-12-25', section:'vocab', type:'match', graded:true, title:'Лексика 1', en:'Vocabulary',
+  instr:'Соедини фразу с картинкой. Нажми на фразу, потом на картинку.',
+  items:[
+    {phrase:'decorate the Christmas tree', tr:'наряжать ёлку', pic:'🎄'},
+    {phrase:'hang fairy lights', tr:'вешать гирлянду', pic:'✨'},
+    {phrase:'wrap presents', tr:'заворачивать подарки', pic:'🎁'},
+    {phrase:'watch the fireworks', tr:'смотреть салют', pic:'🎆'},
+    {phrase:'have a festive dinner', tr:'устраивать праздничный ужин', pic:'🍽️'},
+    {phrase:'go sledging', tr:'кататься на санках', pic:'🛷'},
+    {phrase:'go to the skating rink', tr:'ходить на каток', pic:'⛸️'},
+    {phrase:'make a snowman', tr:'лепить снеговика', pic:'⛄'},
+    {phrase:'visit a Christmas market', tr:'ходить на рождественскую ярмарку', pic:'🏮'},
+    {phrase:'make a wish', tr:'загадать желание', pic:'🌟'},
+  ]},
+{ date:'2026-12-26', section:'grammar', type:'gaps', graded:true, title:'Задания 20–28', en:'Grammar',
+  instr:I_2028, heading:'A New Date for New Year',
+  items:[
+    {s:'Today New Year is one of the most popular holidays in Russia. But for many centuries it ___ in September.', w:'CELEBRATE', a:['was celebrated','had been celebrated']},
+    {s:'Everything changed in 1699, when Peter the Great ___ a special order.', w:'SIGN', a:['signed']},
+    {s:'According to it, the new year had to start on the ___ of January 1700.', w:'ONE', a:['first']},
+    {s:'People had to decorate their houses with ___ of fir and pine trees.', w:'BRANCH', a:['branches']},
+    {s:'On the night of the holiday, the tsar ___ launched the first rocket on Red Square in Moscow.', w:'HE', a:['himself']},
+    {s:'The show was ___, and people talked about it for a long time.', w:'AMAZE', a:['amazing']},
+    {s:'Since then, New Year ___ in Russia on 1 January.', w:'CELEBRATE', a:['has been celebrated']},
+  ]},
+{ date:'2026-12-27', section:'writing', type:'writing', graded:false, title:'Письмо 1', en:'Writing',
+  instr:'Прочитай письмо Эммы и ответь на её 3 вопроса. Начало и конец письма уже готовы. На каждый вопрос — 2–3 предложения.',
+  from:'Emma@mail.uk', subject:'New Year', friend:'Emma',
+  letter:[
+    '…We had a great New Year party at school last week. We played games, danced and ate lots of sweets. It was great fun!',
+    '<b>How do people in your family usually celebrate New Year? What presents do you like to get and why? What do you like doing in the winter holidays?</b>',
+    'I\'ve got to go now — Mum is calling me to help with dinner. Write back soon!',
+    'Love,<br>Emma'],
+  questions:['How do people in your family usually celebrate New Year?','What presents do you like to get and why?','What do you like doing in the winter holidays?'],
+  open:['Hi Emma,','Thanks for your email! It was great to hear about your school party.'],
+  close:['Sorry, I have to go now — my mum wants me to help her decorate the Christmas tree. Write back soon!','Best wishes,'],
+  sample:[
+    'In my family, we usually celebrate New Year at home. We decorate the Christmas tree and have a festive dinner together.',
+    'I like getting books and warm clothes because they are useful. I also love sweets!',
+    'In the winter holidays, I like going skating with my friends. I also enjoy staying up late and watching films.'],
+  checklist:['Я ответил(а) на все 3 вопроса?','В ответе на вопрос 2 есть причина (because)?','В каждом ответе минимум 2 предложения?','Предложения начинаются с большой буквы и заканчиваются точкой?'] },
+{ date:'2026-12-28', section:'wordform', type:'gaps', graded:true, title:'Задания 29–34', en:'Word formation',
+  instr:I_2934, heading:'Christmas Markets', hints:['gingerbread — имбирный пряник'],
+  items:[
+    {s:'Christmas markets are ___ all over Europe, especially in Germany and Austria.', w:'FAME', a:['famous']},
+    {s:'Every year, thousands of ___ come to see them.', w:'VISIT', a:['visitors']},
+    {s:'Wooden stalls sell hand-made ___ for the Christmas tree, gingerbread and hot drinks.', w:'DECORATE', a:['decorations']},
+    {s:'At night, the squares look ___ with thousands of fairy lights.', w:'WONDER', a:['wonderful']},
+    {s:'Local ___ sell their pictures and toys.', w:'ART', a:['artists']},
+    {s:'You can also buy ___ presents for your family, such as warm socks or candles.', w:'USE', a:['useful']},
+    {s:'The ___ usually continue until Christmas Eve.', w:'CELEBRATE', a:['celebrations']},
+  ]},
+{ date:'2026-12-29', section:'reading', type:'tfns', graded:true, title:'Задания 13–19', en:'Reading',
+  instr:'Прочитай текст. Определи, какие утверждения соответствуют содержанию текста (True), какие не соответствуют (False) и о чём в тексте не сказано (Not stated).',
+  heading:'New Year Around the World',
+  text:[
+    'In Spain, people eat twelve grapes at midnight — one grape for each strike of the clock. Each grape is believed to bring good luck for one month of the new year. It is not easy to eat them all in time!',
+    'In Japan, Buddhist temples ring their bells 108 times on New Year\'s Eve. People believe that the sound helps them leave the problems of the old year behind. Many families also visit a temple on the first days of January.',
+    'In Scotland, the New Year celebration is called Hogmanay. One famous tradition is "first-footing": the first person who enters a house after midnight should bring small gifts, for example, coal or shortbread.',
+    'In Brazil, many people wear white clothes on New Year\'s Eve and go to the beach. They jump over seven waves and make a wish for each one.'],
+  hints:['Hogmanay — шотландский Новый год','first-footing — обычай «первого гостя» после полуночи','shortbread — шотландское песочное печенье'],
+  items:[
+    {s:'In Spain, people eat one grape every month of the year.', a:'F'},
+    {s:'In Japan, temple bells ring 108 times on New Year\'s Eve.', a:'T'},
+    {s:'Hogmanay celebrations in Scotland last for three days.', a:'NS'},
+    {s:'In Brazil, people make a wish for each wave they jump over.', a:'T'},
+  ]},
+{ date:'2026-12-30', section:'listening', type:'mc', graded:true, title:'Аудирование 1–4', en:'Listening',
+  instr:'Вы услышите четыре коротких диалога, обозначенных буквами A, B, C, D. В заданиях 1–4 выберите вариант ответа 1, 2 или 3. Вы услышите запись дважды.',
+  items:[
+    {audio:'A', q:'The girl decides to buy her brother …', opts:['a scarf.','a board game.','a book.'], a:1},
+    {audio:'B', q:'The friends agree to meet …', opts:['near the big Christmas tree.','at the entrance to the market.','at the hot chocolate stall.'], a:2},
+    {audio:'C', q:'On New Year\'s Day the skating rink is open …', opts:['in the morning.','in the afternoon and evening.','all day.'], a:1},
+    {audio:'D', q:'Kate asks her dad to …', opts:['buy fairy lights.','hang the decorations.','wrap the presents.'], a:1},
+  ]},
+{ date:'2026-12-31', section:'bonus', type:'mc', graded:true, title:'Квиз 🎁', en:'Quiz', letters:true,
+  instr:'Вспомни текст про Новый год в разных странах и выбери ответ.',
+  items:[
+    {q:'How many grapes do people eat in Spain at midnight?', opts:['seven','twelve','108'], a:1},
+    {q:'What colour do many people wear in Brazil on New Year\'s Eve?', opts:['red','gold','white'], a:2},
+    {q:'What is Hogmanay?', opts:['a Japanese temple','New Year in Scotland','a Christmas cake'], a:1},
+  ]},
+{ date:'2027-01-01', section:'bonus', type:'wish', graded:false, title:'Открытка 🎁', en:'New Year card',
+  instr:'Make a wish! Finish the sentence in English (1–2 sentences).',
+  placeholder:'…learn to ski and spend more time with my friends.' },
+{ date:'2027-01-02', section:'vocab', type:'letters', graded:true, title:'Лексика 2', en:'Vocabulary',
+  instr:'Вставь пропущенные буквы. Каждый знак _ — одна буква.',
+  items:[
+    {p:'d_c_rate the Christmas tree', f:'decorate the Christmas tree', tr:'наряжать ёлку'},
+    {p:'hang f_iry l_ghts', f:'hang fairy lights', tr:'вешать гирлянду'},
+    {p:'wr_p pres_nts', f:'wrap presents', tr:'заворачивать подарки'},
+    {p:'watch the f_rew_rks', f:'watch the fireworks', tr:'смотреть салют'},
+    {p:'go sl_dg_ng', f:'go sledging', tr:'кататься на санках'},
+    {p:'go to the sk_ting r_nk', f:'go to the skating rink', tr:'ходить на каток'},
+    {p:'visit a Christm_s m_rket', f:'visit a Christmas market', tr:'ходить на рождественскую ярмарку'},
+    {p:'make a w_sh', f:'make a wish', tr:'загадать желание'},
+  ]},
+{ date:'2027-01-03', section:'grammar', type:'finderr', graded:true, title:'Найди ошибку', en:'Grammar',
+  instr:'В некоторых предложениях есть ошибка. Если предложение верное — отметь «Верно». Если есть ошибка — исправь слово.',
+  items:[
+    {s:'The fireworks were really amazed.', wrong:'amazed', right:'amazing'},
+    {s:'I was bored because there was nothing on TV.'},
+    {s:'The New Year film was so interested that we watched it twice.', wrong:'interested', right:'interesting'},
+    {s:'My little brother was excited about his presents.'},
+    {s:'It was a tiring day: we decorated the whole house.'},
+    {s:'After skating for three hours, we felt very tiring.', wrong:'tiring', right:'tired'},
+    {s:'Grandma was surprised when we sang a song for her.'},
+    {s:'The ice was so thin that it looked frightened.', wrong:'frightened', right:'frightening'},
+    {s:'I was disappointing because it didn\'t snow.', wrong:'disappointing', right:'disappointed'},
+    {s:'Wrapping presents is relaxing for me.'},
+    {s:'The queue at the skating rink was annoyed.', wrong:'annoyed', right:'annoying'},
+    {s:'We were shocked by the price of the Christmas tree.'},
+  ]},
+{ date:'2027-01-04', section:'listening', type:'table', graded:true, title:'Аудирование 6–11', en:'Listening',
+  instr:'Вы услышите интервью с организатором ледового городка. Заполните таблицу. Впишите не более одного слова (без артиклей) из прозвучавшего текста. Числа записывайте буквами. Вы услышите запись дважды.',
+  items:[
+    {n:6, label:'Organiser\'s job for the rest of the year', a:['architect']},
+    {n:7, label:'Number of ice sculptures this year', a:['forty']},
+    {n:8, label:'The most popular sculpture', a:['dragon']},
+    {n:9, label:'Month when the Ice Town usually closes', a:['February']},
+    {n:10, label:'Favourite activity of small children', a:['sledging']},
+    {n:11, label:'Hot drink sold in the café', a:['tea']},
+  ]},
+{ date:'2027-01-05', section:'wordform', type:'gaps', graded:true, title:'Задания 29–34', en:'Word formation',
+  instr:I_2934, heading:'Winter Sports',
+  items:[
+    {s:'Winter is a great time for sport. Many teenagers take part in skiing and skating ___.', w:'COMPETE', a:['competitions']},
+    {s:'The ___ usually get medals and prizes.', w:'WIN', a:['winners']},
+    {s:'Some winter sports, like ice hockey, can be quite ___, so players always wear helmets.', w:'DANGER', a:['dangerous']},
+    {s:'___ say that outdoor activity in winter is good for our health.', w:'SCIENCE', a:['Scientists']},
+    {s:'Fresh air and exercise are ___ for the body and the mind.', w:'USE', a:['useful']},
+    {s:'Many ___ skaters started training when they were only four or five.', w:'FAME', a:['famous']},
+    {s:'But remember: ice is slippery, so you should never be ___ when you go skating.', w:'CARE', a:['careless']},
+  ]},
+{ date:'2027-01-06', section:'reading', type:'headings', graded:true, title:'Задание 12', en:'Reading',
+  instr:'Прочитай тексты A–C и подбери к каждому заголовок 1–4. Один заголовок лишний.',
+  headings:['Fun in the snow','A sweet tradition','Time to rest','Holiday shopping'],
+  hints:['tangerines — мандарины'],
+  items:[
+    {label:'A', text:'When there is a lot of snow, children and adults go outside. They make snowmen, have snowball fights and go sledging in the parks. Some families even build small snow castles in their gardens.', a:1},
+    {label:'B', text:'In many Russian families, tangerines and chocolates are a must on the New Year table. Children often find sweet presents under the tree, and grandmothers bake pies and biscuits for the whole family.', a:2},
+    {label:'C', text:'After the busy New Year night, many people just want to stay at home. They sleep late, watch old films and read books. Doctors say that a few quiet days are good for both the body and the mind.', a:3},
+  ]},
+{ date:'2027-01-07', section:'grammar', type:'gaps', graded:true, title:'Задания 20–28', en:'Grammar',
+  instr:I_2028, heading:'Why Is Christmas on 7 January?', hints:['carols — рождественские песни (колядки)'],
+  items:[
+    {s:'In many countries, Christmas ___ on 25 December, but in Russia it is on 7 January.', w:'CELEBRATE', a:['is celebrated']},
+    {s:'The reason is that there are two different ___: the old Julian one and the newer Gregorian one.', w:'CALENDAR', a:['calendars']},
+    {s:'Russia ___ to the Gregorian calendar in 1918, but the Orthodox Church kept the old one.', w:'SWITCH', a:['switched']},
+    {s:'That is why 25 December in the Church calendar is 7 January in ___ everyday calendar.', w:'WE', a:['our']},
+    {s:'On Christmas Eve, people traditionally didn\'t eat until the ___ star appeared in the sky.', w:'ONE', a:['first']},
+    {s:'In the past, children went from house to house and sang carols, and they ___ sweets and coins.', w:'GIVE', a:['were given']},
+    {s:'Today, for many families Christmas is a quiet and ___ day after the busy New Year celebrations.', w:'RELAX', a:['relaxing']},
+  ]},
+{ date:'2027-01-08', section:'listening', type:'speakers', graded:true, title:'Аудирование 5', en:'Listening',
+  instr:'Вы услышите высказывания пяти человек A, B, C, D, E о том, как они проводят зимние каникулы. Подберите к каждому высказыванию рубрику из списка 1–6. Каждую рубрику используйте только один раз. В списке есть одна лишняя рубрика. Вы услышите запись дважды.',
+  rubrics:['Time with family','Active holidays','Working during the holidays','Learning something new','Travelling abroad','Helping others'],
+  items:[ {label:'A', a:6}, {label:'B', a:2}, {label:'C', a:4}, {label:'D', a:3}, {label:'E', a:1} ]},
+{ date:'2027-01-09', section:'writing', type:'writing', graded:false, title:'Письмо 2', en:'Writing',
+  instr:'Прочитай письмо Тома и ответь на его 3 вопроса. Начало и конец письма уже готовы. На каждый вопрос — 2–3 предложения.',
+  from:'Tom@mail.uk', subject:'Holidays', friend:'Tom',
+  letter:[
+    '…I\'m going back to school next week, and I\'m a bit sad that the holidays are nearly over. I spent most of them at my grandparents\' house in the country.',
+    '<b>What did you do during the winter holidays? What was the best day of the holidays and why? What would you like to do before school starts?</b>',
+    'Sorry, I have to finish now — I promised to help my dad clear the snow. Write soon!',
+    'Best,<br>Tom'],
+  questions:['What did you do during the winter holidays?','What was the best day of the holidays and why?','What would you like to do before school starts?'],
+  open:['Hi Tom,','Thanks for your email! It\'s a pity that the holidays are nearly over.'],
+  close:['I\'m sorry, but I have to go now — my friends are waiting for me. Write back soon!','Best wishes,'],
+  sample:[
+    'During the winter holidays, I stayed at home with my family. We watched films, went skating and visited our relatives.',
+    'The best day was New Year\'s Eve because all my family got together. We had a festive dinner and watched the fireworks at midnight.',
+    'Before school starts, I would like to meet my friends. We want to go sledging in the park.'],
+  checklist:['Я ответил(а) на все 3 вопроса?','В ответе на вопрос 2 есть причина (because)?','Вопросы 1–2 про прошлое — глаголы в Past Simple?','В каждом ответе минимум 2 предложения, с большой буквы и с точкой?'] },
+{ date:'2027-01-10', section:'final', type:'final', graded:false, title:'Финал 🏆', en:'Final',
+  instr:'Последнее окошко! Ответь на 3 вопроса и забери свой сертификат.' },
+];
+DAYS.forEach(d => d.icon = SECTION[d.section].icon);
+const FINAL = DAYS[DAYS.length-1];
+// Перемешанный порядок дверок на главном экране (индексы DAYS)
+const DOOR_ORDER = [7,2,12,0,15,4,9,13,1,10,5,16,3,8,14,6,11];
+
+/* =====================================================================
+   УТИЛИТЫ
+   ===================================================================== */
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} },
+};
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs || {})){
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()){
+    if (c == null || c === false) continue;
+    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function ddmm(date){ return date.slice(8,10)+'.'+date.slice(5,7); }
+function fmtLong(date){ return (+date.slice(8,10))+' '+MONTHS[+date.slice(5,7)-1]; }
+
+// Сравнение ответов: регистр, пробелы, апострофы, сокращения
+function norm(s){
+  return String(s || '').toLowerCase()
+    .replace(/[’‘`´]/g, "'")
+    .replace(/\s+/g, ' ').trim()
+    .replace(/[.!?,;]+$/, '')
+    .replace(/\bcan't\b/g, 'can not').replace(/\bcannot\b/g, 'can not')
+    .replace(/\bwon't\b/g, 'will not').replace(/\bshan't\b/g, 'shall not')
+    .replace(/n't\b/g, ' not')
+    .replace(/\bi'm\b/g, 'i am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will')
+    .replace(/\s+/g, ' ').trim();
+}
+const same = (input, answers) => answers.some(a => norm(a) === norm(input));
+
+/* =====================================================================
+   СЕРВЕР (Supabase RPC) И ВРЕМЯ
+   ===================================================================== */
+let timeOffset = 0;   // разница между временем сервера и устройства
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+    method:'POST', headers:{ apikey:SB_KEY, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+  const d = Date.parse(r.headers.get('Date') || '');
+  if (!isNaN(d)) timeOffset = d - Date.now();
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function today(){
+  if (SIM_TODAY) return SIM_TODAY;
+  return new Date(Date.now() + timeOffset + 3*3600e3).toISOString().slice(0,10); // Москва = UTC+3
+}
+const isOpen = d => (PREVIEW && !SIM_TODAY) ? true : d.date <= today();
+const saveClosed = () => !PREVIEW && today() >= SAVE_UNTIL;
+
+const state = { token:null, nickname:'', name:'', progress:{} };
+function setUser(res){ state.nickname = res.nickname; state.name = res.name; state.progress = res.progress || {}; }
+
+async function saveDay(d, correct, total){
+  if (state.progress[d.date]) return { ok:true };
+  if (PREVIEW){ state.progress[d.date] = { section:d.section, correct, total, at:new Date().toISOString() }; return { ok:true }; }
+  if (saveClosed()) return { ok:false, reason:'ended' };
+  try {
+    const r = await rpc('advent_save_day', { p_token:state.token, p_day:d.date, p_section:d.section, p_correct:correct, p_total:total });
+    if (r.ok){ state.progress = r.progress || state.progress; return { ok:true }; }
+    if (r.error === 'no_session'){ logout('Вход устарел — войди ещё раз.'); return { ok:false, reason:'session' }; }
+    return { ok:false, reason:r.error };
+  } catch(e){ return { ok:false, reason:'network' }; }
+}
+const stars = () => Object.values(state.progress).reduce((s,p) => s + (p.correct || 0), 0);
+
+/* =====================================================================
+   ЗАПУСК
+   ===================================================================== */
+const app = document.getElementById('app');
+function screen(){ app.innerHTML = ''; window.scrollTo(0,0); return app; }
+
+async function boot(){
+  if (PREVIEW){
+    document.getElementById('bar').append(h('div', {class:'preview-bar'},
+      'Режим просмотра — всё открыто, ничего не сохраняется' + (SIM_TODAY ? ` · сегодня ${fmtLong(SIM_TODAY)}` : '')));
+    state.name = 'Ученик'; state.nickname = 'preview';
+    return showHome();
+  }
+  state.token = store.get(TOKEN_KEY);
+  if (!state.token) return showAuth();
+  app.append(h('p', {class:'muted', style:'text-align:center;margin-top:40px'}, 'Загрузка…'));
+  try {
+    const r = await rpc('advent_state', { p_token:state.token });
+    if (!r.ok){ store.del(TOKEN_KEY); return showAuth(); }
+    setUser(r); showHome();
+  } catch(e){
+    screen().append(h('div', {class:'card'}, h('p', {}, 'Нет связи с сервером. Проверь интернет.'),
+      h('button', {class:'btn', onclick:boot}, 'Попробовать снова')));
+  }
+}
+function logout(msg){ store.del(TOKEN_KEY); state.token = null; state.progress = {}; showAuth(msg); }
+
+/* =====================================================================
+   ВХОД / РЕГИСТРАЦИЯ
+   ===================================================================== */
+const ERR = {
+  bad_nickname:'Ник: от 3 до 20 символов — только латинские буквы, цифры и _',
+  bad_name:'Напиши имя для сертификата (до 30 символов)',
+  bad_secret:'Секретное слово: от 4 до 50 символов',
+  nickname_taken:'Такой ник уже занят. Придумай другой',
+  wrong_login:'Неверный ник или секретное слово',
+  locked:'Слишком много неудачных попыток. Подожди 15 минут и попробуй снова',
+  network:'Нет связи с сервером. Проверь интернет и попробуй ещё раз',
+};
+function showAuth(msg){
+  const a = screen();
+  let mode = 'register';
+  const err = h('div', {class:'err'}, msg || '');
+  const nick = h('input', {type:'text', autocomplete:'username', autocapitalize:'none', spellcheck:'false', maxlength:20, placeholder:'например, snow_fox'});
+  nick.addEventListener('input', () => { nick.value = nick.value.toLowerCase(); });
+  const name = h('input', {type:'text', maxlength:30, placeholder:'Как написать в сертификате'});
+  const secret = h('input', {type:'password', maxlength:50, placeholder:'минимум 4 символа'});
+  const nameBox = h('div', {}, h('label', {}, 'Имя для сертификата'), name);
+  const btn = h('button', {class:'btn', onclick:submit}, 'Создать профиль');
+  const tReg = h('button', {class:'on', onclick:() => setMode('register')}, 'Создать профиль');
+  const tLog = h('button', {onclick:() => setMode('login')}, 'Войти');
+  function setMode(m){
+    mode = m; err.textContent = '';
+    tReg.classList.toggle('on', m === 'register'); tLog.classList.toggle('on', m === 'login');
+    nameBox.classList.toggle('hidden', m !== 'register');
+    btn.textContent = m === 'register' ? 'Создать профиль' : 'Войти';
+    secret.setAttribute('autocomplete', m === 'register' ? 'new-password' : 'current-password');
+  }
+  async function submit(){
+    err.textContent = '';
+    const n = nick.value.trim().toLowerCase(), s = secret.value, nm = name.value.trim();
+    if (!/^[a-z0-9_]{3,20}$/.test(n)) return err.textContent = ERR.bad_nickname;
+    if (mode === 'register' && !nm) return err.textContent = ERR.bad_name;
+    if (mode === 'register' && (s.length < 4 || s.length > 50)) return err.textContent = ERR.bad_secret;
+    if (mode === 'login' && !s) return err.textContent = 'Введи секретное слово';
+    btn.disabled = true;
+    try {
+      const r = mode === 'register'
+        ? await rpc('advent_register', { p_calendar:CALENDAR, p_nickname:n, p_name:nm, p_secret:s })
+        : await rpc('advent_login', { p_calendar:CALENDAR, p_nickname:n, p_secret:s });
+      if (!r.ok){ err.textContent = ERR[r.error] || 'Что-то пошло не так. Попробуй ещё раз'; btn.disabled = false; return; }
+      store.set(TOKEN_KEY, r.token); state.token = r.token; setUser(r); showHome();
+    } catch(e){ err.textContent = ERR.network; btn.disabled = false; }
+  }
+  secret.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  a.append(
+    h('h1', {style:'margin-top:12px'}, '🎄 Новогодний календарь ОГЭ'),
+    h('p', {class:'muted'}, '25 декабря — 10 января. Одно окошко в день, 5–7 минут.'),
+    h('div', {class:'tabs'}, tReg, tLog),
+    h('div', {class:'card'},
+      h('label', {style:'margin-top:0'}, 'Ник'), nick,
+      h('div', {class:'hint'}, 'Латинские буквы, цифры и _'),
+      nameBox,
+      h('label', {}, 'Секретное слово или 4 цифры'), secret,
+      h('div', {class:'hint'}, 'Не используй пароль от настоящих аккаунтов.'),
+      err, btn),
+    h('div', {class:'note'}, '✍️ Запиши свой ник и секретное слово — они понадобятся, чтобы войти с другого устройства.'));
+}
+
+/* =====================================================================
+   ГЛАВНЫЙ ЭКРАН
+   ===================================================================== */
+function showHome(){
+  const a = screen();
+  const t = today();
+  const drop = h('div', {class:'drop hidden'},
+    PREVIEW ? h('button', {onclick:() => { state.progress = {}; showHome(); }}, 'Сбросить прогресс')
+            : h('button', {onclick:() => logout()}, 'Выйти'));
+  const menuBtn = h('button', {'aria-label':'Меню', onclick:e => { e.stopPropagation(); drop.classList.toggle('hidden'); }}, '☰');
+  document.onclick = () => drop.classList.add('hidden');
+
+  a.append(h('div', {class:'top'},
+    h('div', {class:'who'}, h('span', {class:'muted'}, 'Привет,'), h('b', {text:state.name})),
+    h('div', {class:'stars', title:'Правильные ответы'}, '⭐ ' + stars()),
+    h('div', {class:'menu'}, menuBtn, drop)));
+
+  a.append(h('div', {class:'garland', title:'Лампочка за каждый выполненный день'},
+    DAYS.map(d => h('span', {class:'bulb' + (state.progress[d.date] ? ' on' : '')}))));
+  const doneCount = DAYS.filter(d => state.progress[d.date]).length;
+  a.append(h('p', {class:'muted small', style:'text-align:center'}, `Выполнено ${doneCount} из ${DAYS.length}`));
+
+  let status = '';
+  if (!(PREVIEW && !SIM_TODAY)){
+    if (t < DAYS[0].date) status = `Первое окошко откроется ${fmtLong(DAYS[0].date)}.`;
+    else if (saveClosed()) status = 'Календарь завершён. Окошки можно открыть ещё раз, но результаты больше не сохраняются.';
+  }
+  if (status) a.append(h('div', {class:'note'}, status));
+
+  if (state.progress[FINAL.date])
+    a.append(h('button', {class:'btn', onclick:showCert}, '🏆 Мой сертификат'));
+
+  const grid = h('div', {class:'doors'});
+  for (const i of DOOR_ORDER){
+    const d = DAYS[i], open = isOpen(d), p = state.progress[d.date];
+    const cls = 'door' + (p ? ' done' : open ? '' : ' locked') + (d.date === t && !p ? ' today' : '');
+    const st = p ? (d.graded ? `✓ ${p.correct}/${p.total}` : '✓') : open ? d.icon : '🔒';
+    grid.append(h('button', {class:cls, onclick:() => {
+        if (open) showDay(d);
+        else alert(`Это окошко откроется ${fmtLong(d.date)}.`);
+      }}, h('span', {class:'dt'}, ddmm(d.date)), h('span', {class:p ? 'st' : 'ic'}, st)));
+  }
+  a.append(grid);
+  a.append(h('div', {class:'footer'}, 'Audio: ElevenLabs'));
+}
+
+/* =====================================================================
+   ОКОШКО ДНЯ
+   ===================================================================== */
+function showDay(d){
+  const a = screen();
+  a.append(h('button', {class:'back', onclick:showHome}, '← К календарю'));
+  a.append(h('div', {class:'kicker'}, `${fmtLong(d.date)} · ${d.icon} ${SECTION[d.section].ru}`));
+  a.append(h('h1', {}, d.title));
+  const saved = state.progress[d.date];
+  if (saved && d.type !== 'final')
+    a.append(h('div', {class:'note'}, d.graded
+      ? `Это окошко уже выполнено: ${saved.correct} из ${saved.total}. Можно пройти ещё раз — результат не изменится.`
+      : 'Это окошко уже выполнено. Можно пройти ещё раз.'));
+  a.append(h('div', {class:'instr'}, d.instr));
+
+  const resultBox = h('div');
+  const ctx = { day:d, resultBox, complete:(c,t) => record(d, c, t, resultBox) };
+  const task = RENDER[d.type](d, ctx);
+  a.append(task.el);
+
+  if (task.check){
+    let checked = false;
+    const live = h('p', {class:'muted', style:'text-align:center'});
+    const checkBtn = h('button', {class:'btn', onclick:doCheck}, 'Проверить');
+    const revealBtn = h('button', {class:'btn secondary hidden', onclick:() => { task.reveal(); revealBtn.disabled = true; }}, 'Показать правильные ответы');
+    async function doCheck(){
+      if (!checked && task.blanks() > 0 && !confirm('Заполнены не все ответы. Всё равно проверить?')) return;
+      const r = task.check();
+      if (!checked){
+        checked = true;
+        checkBtn.textContent = 'Проверить снова';
+        revealBtn.classList.remove('hidden');
+        live.textContent = 'Можно исправить ошибки и проверить снова — на результат это уже не влияет.';
+        checkBtn.disabled = true;
+        await record(d, r.correct, r.total, resultBox);
+        checkBtn.disabled = false;
+      } else {
+        live.textContent = `Сейчас верно: ${r.correct} из ${r.total}. В зачёт идёт первая попытка.`;
+      }
+    }
+    a.append(checkBtn, revealBtn, live);
+  }
+  a.append(resultBox);
+}
+
+// Сохранение первой попытки и карточка результата
+async function record(d, correct, total, box){
+  box.innerHTML = '';
+  const res = await saveDay(d, correct, total);
+  if (!res.ok && res.reason === 'session') return;
+  if (!res.ok && res.reason !== 'ended'){
+    box.append(h('div', {class:'note'}, 'Не получилось сохранить результат — проверь интернет. ',
+      h('button', {class:'btn secondary', onclick:() => record(d, correct, total, box)}, 'Сохранить ещё раз')));
+    return;
+  }
+  const p = state.progress[d.date] || { correct, total };
+  const card = h('div', {class:'result'});
+  if (d.graded){
+    card.append(h('div', {class:'muted'}, 'Твой результат (первая попытка)'),
+      h('div', {class:'big'}, `${p.correct} из ${p.total}`),
+      h('div', {}, `⭐ +${p.correct}`));
+  } else {
+    card.append(h('div', {class:'big'}, '✓ Выполнено'), h('div', {}, '⭐ +1'));
+  }
+  if (res.reason === 'ended') card.append(h('p', {class:'muted small'}, 'Календарь завершён — результат не сохраняется.'));
+  if (d.type !== 'final'){
+    card.append(h('button', {class:'btn', onclick:() => shareCanvas(drawResult(d, p), `result_${ddmm(d.date)}.png`,
+      `${state.name}: ${ddmm(d.date)} ${d.title} — ${d.graded ? p.correct + ' из ' + p.total : 'выполнено'}`)}, '📤 Отправить учителю'));
+    card.append(h('button', {class:'btn ghost', onclick:showHome}, 'К календарю'));
+  }
+  box.append(card);
+  card.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* =====================================================================
+   ЭЛЕМЕНТЫ ЗАДАНИЙ
+   ===================================================================== */
+// Набор кнопок-вариантов; возвращает {el, get, mark(right)}
+function choice(options, onChange, column){
+  let val = null;
+  const btns = options.map(o => {
+    const b = h('button', {type:'button', class:'opt', onclick:() => {
+      val = o.v; btns.forEach(x => x.classList.toggle('sel', x === b)); onChange && onChange(val);
+    }}, o.label);
+    return b;
+  });
+  return { el:h('div', {class:'opts' + (column ? ' col' : '')}, btns), get:() => val,
+    showRight(v){ btns.forEach((b,i) => b.classList.toggle('right', options[i].v === v)); } };
+}
+const mark = (el, ok) => { el.classList.toggle('ok', ok); el.classList.toggle('bad', !ok); };
+function hintsEl(d){ return d.hints ? h('div', {class:'hints'}, 'Подсказка: ' + d.hints.join('; ')) : null; }
+
+// Аудио: максимум 2 прослушивания, отсутствующий файл не ломает страницу
+function player(cfg){
+  // cfg: {segments:[{cands:[..], label}], marks:[{t,label}], max}
+  let left = cfg.max || 2, busy = false;
+  const audio = new Audio();
+  const btn = h('button', {type:'button', class:'btn'});
+  const spk = h('div', {class:'spk'});
+  const fill = h('i'); const bar = h('div', {class:'bar'}, fill);
+  const msg = h('div', {class:'muted small', style:'text-align:center;margin-top:4px'});
+  function upd(){
+    btn.textContent = busy ? '🔊 Слушаем…' : left > 0 ? `▶ Слушать (осталось ${left})` : 'Прослушивания закончились';
+    btn.disabled = busy || left <= 0;
+  }
+  function playSrc(src, onStart){
+    return new Promise(res => {
+      let started = false, done = false;
+      const fin = v => { if (!done){ done = true; audio.onerror = audio.onended = audio.onplaying = null; res(v); } };
+      audio.onerror = () => fin(started ? 'done' : 'fail');
+      audio.onended = () => fin('done');
+      audio.onplaying = () => { if (!started){ started = true; onStart(); } };
+      audio.ontimeupdate = () => {
+        if (audio.duration) fill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+        if (cfg.marks){ let l = ''; for (const m of cfg.marks) if (audio.currentTime >= m.t) l = m.label; spk.textContent = l; }
+      };
+      audio.src = encodeURI(src);
+      audio.play().catch(() => fin(started ? 'done' : 'fail'));
+    });
+  }
+  btn.onclick = async () => {
+    if (busy || left <= 0) return;
+    busy = true; msg.textContent = ''; upd();
+    let counted = false;
+    const onStart = () => { if (!counted){ counted = true; left--; upd(); } };
+    for (let i = 0; i < cfg.segments.length; i++){
+      const seg = cfg.segments[i];
+      if (seg.label){ spk.textContent = seg.label; await sleep(i === 0 ? 1000 : 2500); }
+      fill.style.width = '0';
+      let r = 'fail';
+      for (const src of seg.cands){ r = await playSrc(src, onStart); if (r !== 'fail') break; }
+      if (r === 'fail'){ msg.textContent = 'Аудио скоро появится'; break; }
+    }
+    busy = false; if (!cfg.marks) spk.textContent = ''; upd();
+  };
+  upd();
+  return h('div', {class:'player'}, btn, (cfg.marks || cfg.segments.some(s => s.label)) ? spk : null, bar, msg);
+}
+const asList = x => Array.isArray(x) ? x : [x];
+
+/* ---------- Типы заданий ---------- */
+const RENDER = {
+
+  // 25.12 — фраза ↔ картинка (тап по фразе, потом по картинке)
+  match(d){
+    const n = d.items.length, assign = Array(n).fill(null);
+    let selChip = null, selPic = null;
+    const pool = h('div', {class:'pool'});
+    const chips = d.items.map((it,i) => h('button', {type:'button', class:'chip', onclick:() => tapChip(i)}, it.phrase));
+    shuffle([...chips.keys()]).forEach(i => pool.append(chips[i]));
+    const pics = d.items.map((it,i) => {
+      const slot = h('div', {class:'slot'}, '—'), ans = h('div', {class:'answer hidden'});
+      const el = h('button', {type:'button', class:'pic', onclick:() => tapPic(i)}, h('div', {class:'emoji'}, it.pic), slot, ans);
+      return { el, slot, ans };
+    });
+    const grid = h('div', {class:'pics'}); shuffle([...pics.keys()]).forEach(i => grid.append(pics[i].el));
+    function put(pic, chip){ const old = assign.indexOf(chip); if (old >= 0) assign[old] = null; assign[pic] = chip; selChip = selPic = null; draw(); }
+    function tapChip(i){ if (selPic != null) return put(selPic, i); selChip = selChip === i ? null : i; draw(); }
+    function tapPic(i){
+      if (selChip != null) return put(i, selChip);
+      if (assign[i] != null){ assign[i] = null; draw(); return; }
+      selPic = selPic === i ? null : i; draw();
+    }
+    function draw(){
+      chips.forEach((c,i) => { c.classList.toggle('hidden', assign.includes(i)); c.classList.toggle('sel', selChip === i); });
+      pics.forEach((p,i) => {
+        p.slot.textContent = assign[i] != null ? d.items[assign[i]].phrase : (selChip != null || selPic === i ? 'нажми сюда' : '—');
+        p.el.classList.toggle('filled', assign[i] != null);
+        p.el.classList.toggle('sel', selPic === i);
+      });
+      pool.classList.toggle('hidden', !assign.includes(null));
+    }
+    draw();
+    return { el:h('div', {}, pool, grid),
+      blanks:() => assign.filter(x => x == null).length,
+      check(){ let c = 0; pics.forEach((p,i) => { const ok = assign[i] === i; if (ok) c++; mark(p.el, ok); }); return { correct:c, total:n }; },
+      reveal(){ pics.forEach((p,i) => { p.ans.textContent = `${d.items[i].phrase} — ${d.items[i].tr}`; p.ans.classList.remove('hidden'); }); } };
+  },
+
+  // 20–28 и 29–34: текст с пропусками, слово заглавными
+  gaps(d){
+    const rows = d.items.map((it,i) => {
+      const [before, after] = it.s.split('___');
+      const inp = h('input', {type:'text', class:'gap', autocapitalize:'none', autocomplete:'off', spellcheck:'false', 'aria-label':'Пропуск ' + (i+1)});
+      const ans = h('div', {class:'answer hidden'});
+      const row = h('div', {class:'item'}, h('div', {class:'gtext'}, h('b', {}, `${i+1}. `), before, inp, after), h('div', {class:'kw'}, it.w), ans);
+      return { row, inp, ans, it };
+    });
+    return { el:h('div', {}, d.heading ? h('h2', {style:'text-align:center'}, d.heading) : null, rows.map(r => r.row), hintsEl(d)),
+      blanks:() => rows.filter(r => !r.inp.value.trim()).length,
+      check(){ let c = 0; rows.forEach(r => { const ok = same(r.inp.value, r.it.a); if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
+      reveal(){ rows.forEach(r => { r.ans.textContent = 'Ответ: ' + r.it.a.join(' / '); r.ans.classList.remove('hidden'); }); } };
+  },
+
+  // 29.12 — True / False / Not stated
+  tfns(d){
+    const rows = d.items.map((it,i) => {
+      const ch = choice([{v:'T',label:'True'},{v:'F',label:'False'},{v:'NS',label:'Not stated'}]);
+      const row = h('div', {class:'item'}, h('div', {}, h('b', {}, `${i+1}. `), it.s), ch.el);
+      return { row, ch, it };
+    });
+    return { el:h('div', {},
+        h('div', {class:'card text'}, h('h2', {}, d.heading), d.text.map(p => h('p', {}, p)), hintsEl(d)),
+        rows.map(r => r.row)),
+      blanks:() => rows.filter(r => !r.ch.get()).length,
+      check(){ let c = 0; rows.forEach(r => { const ok = r.ch.get() === r.it.a; if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
+      reveal(){ rows.forEach(r => r.ch.showRight(r.it.a)); } };
+  },
+
+  // 30.12 (с аудио) и 31.12 (квиз): выбор ответа
+  mc(d){
+    const map = AUDIO[d.date] || {};
+    const rows = d.items.map((it,i) => {
+      const ch = choice(it.opts.map((o,k) => ({ v:k, label:(d.letters ? 'abc'[k] + ') ' : (k+1) + ') ') + o })), null, true);
+      const row = h('div', {class:'item'},
+        it.audio ? h('div', {class:'muted small'}, 'Диалог ' + it.audio) : null,
+        it.audio ? player({ segments:[{ cands:asList(map[it.audio] || []) }] }) : null,
+        h('div', {style:'margin-top:6px'}, h('b', {}, `${i+1}. `), it.q), ch.el);
+      return { row, ch, it };
+    });
+    return { el:h('div', {}, rows.map(r => r.row)),
+      blanks:() => rows.filter(r => r.ch.get() == null).length,
+      check(){ let c = 0; rows.forEach(r => { const ok = r.ch.get() === r.it.a; if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
+      reveal(){ rows.forEach(r => r.ch.showRight(r.it.a)); } };
+  },
+
+  // 02.01 — вставь буквы
+  letters(d){
+    const rows = d.items.map(it => {
+      const inputs = [], line = h('div', {class:'letters'});
+      [...it.p].forEach((ch, k) => {
+        if (ch === '_'){
+          const inp = h('input', {type:'text', class:'ch', maxlength:1, autocapitalize:'none', autocomplete:'off', spellcheck:'false'});
+          inp.dataset.want = it.f[k]; inputs.push(inp); line.append(inp);
+        } else line.append(ch);
+      });
+      const ans = h('div', {class:'answer hidden'});
+      const row = h('div', {class:'item'}, line, ans);   // перевод не показываем (TASKS.md)
+      return { row, inputs, ans, it };
+    });
+    const all = rows.flatMap(r => r.inputs);
+    all.forEach((inp, k) => inp.addEventListener('input', () => { if (inp.value && all[k+1]) all[k+1].focus(); }));
+    return { el:h('div', {}, rows.map(r => r.row)),
+      blanks:() => all.filter(i => !i.value.trim()).length,
+      check(){ let c = 0; rows.forEach(r => { const ok = r.inputs.every(i => i.value.trim().toLowerCase() === i.dataset.want.toLowerCase()); if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
+      reveal(){ rows.forEach(r => { r.ans.textContent = 'Ответ: ' + r.it.f; r.ans.classList.remove('hidden'); }); } };
+  },
+
+  // 03.01 — найди ошибку
+  finderr(d){
+    const rows = d.items.map((it,i) => {
+      const inp = h('input', {type:'text', class:'hidden', placeholder:'Напиши правильное слово', autocapitalize:'none', autocomplete:'off', spellcheck:'false', style:'margin-top:8px'});
+      const ch = choice([{v:'ok',label:'Верно'},{v:'err',label:'Есть ошибка'}], v => { inp.classList.toggle('hidden', v !== 'err'); if (v === 'err') inp.focus(); });
+      const ans = h('div', {class:'answer hidden'});
+      const row = h('div', {class:'item'}, h('div', {}, h('b', {}, `${i+1}. `), it.s), ch.el, inp, ans);
+      return { row, ch, inp, ans, it };
+    });
+    return { el:h('div', {}, rows.map(r => r.row)),
+      blanks:() => rows.filter(r => !r.ch.get() || (r.ch.get() === 'err' && !r.inp.value.trim())).length,
+      check(){
+        let c = 0;
+        rows.forEach(r => {
+          const v = r.ch.get();
+          const ok = r.it.right ? (v === 'err' && same(r.inp.value, [r.it.right])) : v === 'ok';
+          if (ok) c++; mark(r.row, ok);
+        });
+        return { correct:c, total:rows.length };
+      },
+      reveal(){ rows.forEach(r => { r.ans.textContent = r.it.right ? `Ошибка: ${r.it.wrong} → ${r.it.right}` : 'Верно, ошибки нет'; r.ans.classList.remove('hidden'); }); } };
+  },
+
+  // 04.01 — таблица по аудио
+  table(d){
+    const rows = d.items.map(it => {
+      const inp = h('input', {type:'text', autocapitalize:'none', autocomplete:'off', spellcheck:'false'});
+      const ans = h('div', {class:'answer hidden'});
+      const row = h('div', {class:'item'}, h('div', {class:'trow'}, h('span', {class:'n'}, it.n), h('span', {}, it.label), inp), ans);
+      return { row, inp, ans, it };
+    });
+    return { el:h('div', {}, player({ segments:[{ cands:asList(AUDIO[d.date] || []) }] }), rows.map(r => r.row)),
+      blanks:() => rows.filter(r => !r.inp.value.trim()).length,
+      check(){ let c = 0; rows.forEach(r => { const ok = same(r.inp.value, r.it.a); if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
+      reveal(){ rows.forEach(r => { r.ans.textContent = 'Ответ: ' + r.it.a.join(' / '); r.ans.classList.remove('hidden'); }); } };
+  },
+
+  // 06.01 — заголовки к текстам
+  headings(d){
+    const list = h('div', {class:'card'}, h('h3', {}, 'Заголовки'), d.headings.map((x,i) => h('div', {}, `${i+1}. ${x}`)));
+    const rows = d.items.map(it => {
+      const ch = choice(d.headings.map((x,i) => ({ v:i+1, label:String(i+1) })));
+      const row = h('div', {class:'item'}, h('h3', {}, it.label), h('p', {}, it.text), h('div', {class:'muted small'}, 'Заголовок:'), ch.el);
+      return { row, ch, it };
+    });
+    return { el:h('div', {}, list, rows.map(r => r.row), hintsEl(d)),
+      blanks:() => rows.filter(r => r.ch.get() == null).length,
+      check(){ let c = 0; rows.forEach(r => { const ok = r.ch.get() === r.it.a; if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
+      reveal(){ rows.forEach(r => r.ch.showRight(r.it.a)); } };
+  },
+
+  // 08.01 — 5 говорящих ↔ 6 рубрик
+  speakers(d){
+    const cfg = AUDIO[d.date] || {};
+    const pl = cfg.file ? player({ segments:[{ cands:cfg.file }], marks:cfg.marks })
+                        : player({ segments:(cfg.files || []).map((f,i) => ({ cands:asList(f), label:'Speaker ' + 'ABCDE'[i] })) });
+    const list = h('div', {class:'card'}, h('h3', {}, 'Рубрики'), d.rubrics.map((x,i) => h('div', {}, `${i+1}. ${x}`)));
+    const rows = d.items.map(it => {
+      const ch = choice(d.rubrics.map((x,i) => ({ v:i+1, label:String(i+1) })));
+      const row = h('div', {class:'item'}, h('b', {}, 'Speaker ' + it.label), ch.el);
+      return { row, ch, it };
+    });
+    return { el:h('div', {}, list, pl, rows.map(r => r.row)),
+      blanks:() => rows.filter(r => r.ch.get() == null).length,
+      check(){ let c = 0; rows.forEach(r => { const ok = r.ch.get() === r.it.a; if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
+      reveal(){ rows.forEach(r => r.ch.showRight(r.it.a)); } };
+  },
+
+  // 27.12 и 09.01 — письмо
+  writing(d, ctx){
+    const fields = d.questions.map((q,i) => {
+      const ta = h('textarea', {placeholder:`Ответ на вопрос ${i+1}: ${q}`, spellcheck:'true', lang:'en'});
+      const err = h('div', {class:'err'});
+      return { ta, err, box:h('div', {class:'wfield'}, ta, err) };
+    });
+    const after = h('div', {class:'hidden'},
+      h('div', {class:'card'}, h('h3', {}, 'Образец ответа'), h('ol', {}, d.sample.map(s => h('li', {}, s)))),
+      h('div', {class:'card check'}, h('h3', {}, 'Проверь себя'), d.checklist.map(c => h('label', {}, h('input', {type:'checkbox'}), h('span', {}, c)))));
+    const btn = h('button', {class:'btn', onclick:done}, 'Готово');
+    let finished = false;
+    async function done(){
+      let okAll = true;
+      fields.forEach(f => {
+        const t = f.ta.value.trim(); let e = '';
+        if (!t) e = 'Это поле пустое.';
+        else if (/[а-яё]/i.test(t)) e = 'Пиши латиницей — по-английски.';
+        else if (t.split(/[.!?]+/).filter(s => /[a-z]/i.test(s)).length < 2) e = 'Нужно минимум 2 предложения.';
+        f.err.textContent = e; if (e) okAll = false;
+      });
+      if (!okAll) return;
+      after.classList.remove('hidden');
+      if (!finished){ finished = true; btn.textContent = 'Готово ✓'; btn.disabled = true; await ctx.complete(1, 1); after.scrollIntoView({behavior:'smooth'}); }
+    }
+    return { el:h('div', {},
+      h('div', {class:'letter'}, h('div', {class:'hdr'}, `From: ${d.from}`, h('br'), `Subject: ${d.subject}`), d.letter.map(p => h('p', {html:p}))),
+      h('h3', {style:'margin-top:18px'}, 'Твой ответ'),
+      h('div', {class:'letter frame'},
+        d.open.map(p => h('p', {}, p)),
+        fields.map(f => f.box),
+        d.close.map(p => h('p', {}, p)),
+        h('p', {text:state.name})),
+      btn, after) };
+  },
+
+  // 01.01 — открытка
+  wish(d, ctx){
+    const card = h('div', {class:'result hidden'});
+    const ta = h('textarea', {placeholder:d.placeholder, lang:'en', maxlength:300, style:'min-height:80px'});
+    const err = h('div', {class:'err'});
+    const btn = h('button', {class:'btn', onclick:send}, 'Отправить желание');
+    async function send(){
+      const t = ta.value.trim().replace(/^(…|\.\.\.)\s*/, '');
+      let e = '';
+      if (!t) e = 'Напиши своё желание.';
+      else if (/[а-яё]/i.test(t)) e = 'Пиши латиницей — по-английски.';
+      else if (t.split(/\s+/).filter(w => /[a-z]/i.test(w)).length < 3) e = 'Напиши хотя бы 3 слова.';
+      err.textContent = e; if (e) return;
+      card.innerHTML = ''; card.classList.remove('hidden');
+      card.append(h('div', {style:'font-size:44px'}, '🎆🎇🎆'), h('div', {class:'big', style:'font-size:24px'}, 'Happy New Year!'),
+        h('p', {style:'font-size:18px;margin-top:10px', text:`This year I want to ${t.replace(/^this year i want to\s*/i, '')} ✨`}),
+        h('p', {class:'muted small', text:state.name}));
+      snow();
+      if (!ctx.resultBox.childNodes.length) await ctx.complete(1, 1);
+    }
+    return { el:h('div', {}, h('div', {class:'card', style:'text-align:center'}, h('div', {style:'font-size:44px'}, '🎆'), h('h2', {}, 'Happy New Year!')),
+      h('h3', {}, 'This year I want to …'), ta, err, btn, card) };
+  },
+
+  // 10.01 — финал: 3 вопроса → снег → сертификат
+  final(d, ctx){ return { el:finalSurvey(true) }; },
+};
+
+/* =====================================================================
+   ФИНАЛ И СЕРТИФИКАТ
+   ===================================================================== */
+const surveyKey = () => 'advent_ny2027_final_' + state.nickname;
+function getSurvey(){ try { return JSON.parse(store.get(surveyKey()) || 'null'); } catch(e){ return null; } }
+
+function finalSurvey(save){
+  const ans = {};
+  const past = DAYS.filter(x => x !== FINAL);
+  const q2 = h('div', {class:'item hidden'}), q3 = h('div', {class:'item hidden'});
+  const minis = past.map(x => h('button', {type:'button', class:'mini', onclick:() => {
+      ans.favDate = x.date; minis.forEach(m => m.classList.toggle('sel', m === minis[past.indexOf(x)])); q2.classList.remove('hidden');
+    }}, h('b', {}, ddmm(x.date)), x.icon));
+  const ch2 = choice(['Vocabulary','Grammar','Word formation','Reading','Listening','Writing'].map(x => ({ v:x, label:x })),
+    v => { ans.easiest = v; q3.classList.remove('hidden'); });
+  const ch3 = choice(['😊 Ready for school!','😴 Still a bit sleepy','❄️ I want more holidays!'].map(x => ({ v:x, label:x })), async v => {
+    ans.mood = v;
+    store.set(surveyKey(), JSON.stringify(ans));
+    snow();
+    if (save){ const r = await saveDay(FINAL, 1, 1); if (!r.ok && r.reason !== 'ended'){ alert('Не получилось сохранить — проверь интернет и нажми ещё раз.'); return; } }
+    await sleep(2200); showCert();
+  }, true);
+  q2.append(h('b', {}, '2. Which task was the easiest for you?'), ch2.el);
+  q3.append(h('b', {}, '3. How do you feel now?'), ch3.el);
+  return h('div', {},
+    h('div', {class:'item'}, h('b', {}, '1. Which day did you like most?'), h('div', {class:'minidoors'}, minis)), q2, q3);
+}
+function snow(){
+  const s = h('div', {class:'snow'});
+  for (let i = 0; i < 40; i++)
+    s.append(h('i', {style:`left:${Math.random()*100}%;font-size:${14+Math.random()*18}px;animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`}, Math.random() < .5 ? '❄' : '✦'));
+  document.body.append(s); setTimeout(() => s.remove(), 6000);
+}
+
+function stats(){
+  const P = state.progress;
+  const sec = {}; ['vocab','grammar','wordform','reading','listening'].forEach(k => sec[k] = { c:0, t:0 });
+  let c = 0, t = 0, done = 0;
+  DAYS.forEach(d => {
+    const p = P[d.date]; if (!p) return; done++;
+    if (!d.graded) return;
+    c += p.correct; t += p.total;
+    if (sec[d.section]){ sec[d.section].c += p.correct; sec[d.section].t += p.total; }
+  });
+  const ranked = Object.entries(sec).filter(([,v]) => v.t > 0).map(([k,v]) => ({ k, pct:v.c / v.t })).sort((a,b) => b.pct - a.pct);
+  const best = ranked[0] || null;
+  const worst = ranked.length > 1 && ranked[ranked.length-1].pct < 1 && ranked[ranked.length-1].pct < best.pct ? ranked[ranked.length-1] : null;
+  return { done, c, t, pct:t ? Math.round(c / t * 100) : 0, sec, best, worst, stars:stars() };
+}
+
+function showCert(){
+  const a = screen();
+  a.append(h('button', {class:'back', onclick:showHome}, '← К календарю'));
+  const sv = getSurvey();
+  if (!sv){
+    a.append(h('h1', {}, 'Почти готово!'), h('div', {class:'instr'}, 'Ответь на 3 вопроса ещё раз — ответы попадут в сертификат.'), finalSurvey(false));
+    return;
+  }
+  const s = stats();
+  const fav = DAYS.find(d => d.date === sv.favDate);
+  const rows = [
+    ['Дней выполнено', `${s.done} из ${DAYS.length}`],
+    ['Правильных ответов', `${s.c} из ${s.t} (${s.pct}%)`],
+    ...Object.entries(s.sec).map(([k,v]) => [SECTION[k].ru, v.t ? `${v.c} из ${v.t}` : '—']),
+    ['Лучший раздел', s.best ? SECTION[s.best.k].ru : '—'],
+    ['Стоит подтянуть', s.worst ? SECTION[s.worst.k].ru : '—'],
+    ['Любимый день', fav ? `${ddmm(fav.date)} — ${fav.en}` : '—'],
+    ['Легче всего', sv.easiest || '—'],
+    ['Звёзды', '⭐ ' + s.stars],
+  ];
+  a.append(h('div', {class:'cert'},
+    h('div', {style:'font-size:40px'}, '🏆'),
+    h('div', {class:'muted'}, 'Сертификат'),
+    h('div', {class:'muted small'}, 'Новогодний календарь ОГЭ · 25.12.2026 – 10.01.2027'),
+    h('div', {class:'nm', text:state.name}),
+    h('table', {}, rows.map(([k,v]) => h('tr', {}, h('td', {}, k), h('td', {}, v))))));
+  const cv = () => drawCert(rows);
+  a.append(h('button', {class:'btn', onclick:() => shareCanvas(cv(), 'certificate.png', `${state.name}: сертификат новогоднего календаря ОГЭ`)}, '📤 Отправить учителю'));
+  a.append(h('button', {class:'btn secondary', onclick:() => download(cv(), 'certificate.png')}, '⬇️ Скачать картинкой'));
+}
+
+/* =====================================================================
+   КАРТИНКИ (canvas → PNG) И «ПОДЕЛИТЬСЯ»
+   ===================================================================== */
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+function canvasBase(w, hgt){
+  const c = document.createElement('canvas'); c.width = w; c.height = hgt;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fffaf0'; g.fillRect(0,0,w,hgt);
+  g.strokeStyle = '#f2b632'; g.lineWidth = 16; g.strokeRect(24,24,w-48,hgt-48);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  return { c, g };
+}
+function fitText(g, text, x, y, maxW, size, weight, color){
+  let s = size; g.font = `${weight} ${s}px ${FONT}`;
+  while (g.measureText(text).width > maxW && s > 18){ s -= 2; g.font = `${weight} ${s}px ${FONT}`; }
+  g.fillStyle = color; g.fillText(text, x, y);
+}
+function drawResult(d, p){
+  const { c, g } = canvasBase(1080, 1080);
+  fitText(g, 'Новогодний календарь ОГЭ', 540, 150, 900, 44, 600, '#667085');
+  fitText(g, state.name, 540, 280, 900, 80, 800, '#1d2433');
+  fitText(g, `${fmtLong(d.date)} · ${SECTION[d.section].ru}`, 540, 400, 900, 48, 500, '#1f3a68');
+  fitText(g, d.title.replace(/[^\p{L}\p{N}\s–-]/gu, '').trim(), 540, 470, 900, 48, 500, '#1f3a68');
+  fitText(g, d.graded ? `${p.correct} из ${p.total}` : '✓ Выполнено', 540, 680, 900, 150, 800, '#c62f3b');
+  if (d.graded) fitText(g, 'первая попытка', 540, 760, 900, 40, 500, '#667085');
+  fitText(g, `⭐ Всего звёзд: ${stars()}`, 540, 900, 900, 48, 600, '#1d2433');
+  return c;
+}
+function drawCert(rows){
+  const { c, g } = canvasBase(1080, 1500);
+  fitText(g, '🏆', 540, 170, 900, 100, 400, '#000');
+  fitText(g, 'СЕРТИФИКАТ', 540, 270, 900, 64, 800, '#c62f3b');
+  fitText(g, 'Новогодний календарь ОГЭ · 25.12.2026 – 10.01.2027', 540, 330, 900, 34, 500, '#667085');
+  fitText(g, state.name, 540, 450, 900, 86, 800, '#1d2433');
+  let y = 560;
+  g.lineWidth = 2; g.strokeStyle = '#e4dccb';
+  for (const [k,v] of rows){
+    g.beginPath(); g.moveTo(110, y-46); g.lineTo(970, y-46); g.stroke();
+    g.textAlign = 'left'; g.font = `500 36px ${FONT}`; g.fillStyle = '#475467'; g.fillText(k, 120, y);
+    g.textAlign = 'right'; g.font = `700 36px ${FONT}`; g.fillStyle = '#1d2433'; g.fillText(v, 960, y);
+    y += 74;
+  }
+  return c;
+}
+function download(canvas, name){
+  canvas.toBlob(b => {
+    const url = URL.createObjectURL(b);
+    const a = h('a', {href:url, download:name}); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, 'image/png');
+}
+async function shareCanvas(canvas, name, text){
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  const file = new File([blob], name, { type:'image/png' });
+  if (navigator.canShare && navigator.canShare({ files:[file] })){
+    try { await navigator.share({ files:[file], text }); return; }
+    catch(e){ if (e.name === 'AbortError') return; }
+  }
+  download(canvas, name);
+  alert('Картинка сохранена. Отправь её учителю в мессенджере.');
+}
+
+boot();
+</script>
+</body>
+</html>
