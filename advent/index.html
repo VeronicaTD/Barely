@@ -882,6 +882,76 @@ body.task .player .spk{font-size:16px; margin-bottom:2px}
 .tk-cocoa{right:0; bottom:0; top:auto; width:78px}
 .tk-ginger{left:4px; bottom:0; width:50px; transform:rotate(-10deg)}
 @media (prefers-reduced-motion: reduce){ .s-today .hm-face{animation:none} }
+
+/* =====================================================================
+   ПРАВКИ 02.12 (2): экран задания по шаблону — бирка «Day N», синяя лента раздела,
+   красная кнопка Check; 25.12 — фразы слева, картинки справа
+   ===================================================================== */
+.tk-top{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; padding:12px 10px 6px;
+  background:linear-gradient(rgba(14,22,40,.92), rgba(14,22,40,.78) 70%, rgba(14,22,40,0)); border-bottom:0; -webkit-backdrop-filter:none; backdrop-filter:none}
+.tk-backbtn{justify-self:start; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; position:relative}
+.tk-backbtn svg{width:24px; height:24px}
+.tk-backbtn::after{content:""; position:absolute; inset:3px; border:1.2px dashed rgba(142,31,36,.35); border-radius:11px; pointer-events:none}
+.tk-pill{justify-self:end; height:40px; font-size:19px}
+.tk-dayplaque{position:relative; width:clamp(150px, 44vw, 210px); aspect-ratio:240/100; margin-top:8px; filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
+.tk-daybow{position:absolute; left:50%; top:-34%; width:30%; transform:translateX(-50%); z-index:1}
+.tk-daytitle{position:absolute; inset:0; margin:0; padding-top:5%; display:flex; align-items:center; justify-content:center; gap:.35em;
+  font:italic 800 clamp(24px, 7.4vw, 32px)/1 var(--serif); color:var(--berry); white-space:nowrap}
+.tk-daystar{font-size:.5em; color:var(--gold); font-style:normal}
+
+body.task .tk-card{margin-top:30px; padding:34px 14px 16px; border-radius:22px}
+body.task .tk-card::after{inset:8px; border-radius:16px}
+@media (min-width:700px){ body.task .tk-card{padding:38px 24px 22px} }
+.tk-banner{position:absolute; left:50%; top:0; transform:translate(-50%,-55%); z-index:3; display:flex; align-items:center; white-space:nowrap}
+.tk-btxt{position:relative; display:flex; align-items:center; gap:8px; padding:7px 22px 8px; border-radius:16px;
+  background:linear-gradient(#22345a, #142443); color:var(--cream); font:italic 700 clamp(20px, 6vw, 26px)/1.1 var(--serif);
+  box-shadow:0 0 0 2px #d9a441, 0 0 0 4px #1a2a4a, 0 4px 10px rgba(0,0,0,.4)}
+.tk-btxt .tk-ico{width:24px; height:24px}
+.tk-bsprig{width:46px; margin:0 -12px; position:relative; z-index:1; filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.tk-bsprig svg{display:block; width:100%}
+.tk-bsprig.l{transform:scaleX(-1) rotate(-8deg)} .tk-bsprig.r{transform:rotate(-8deg)}
+.tk-head{justify-content:center; text-align:center}
+.tk-head .tk-sub{font:600 12.5px var(--sans); color:#8a6f60}
+.tk-instr{display:flex; align-items:center; gap:10px; margin:10px 0 8px; padding:0; background:none; border-radius:0;
+  font:800 clamp(15px, 4.2vw, 17px)/1.3 var(--sans); color:var(--berry)}
+.tk-instr::after{display:none}
+.tk-instr-ico{flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; color:var(--cream);
+  background:radial-gradient(circle at 35% 30%, #c43a3f, var(--berry) 60%, #5e1316); box-shadow:0 2px 0 #4a0e11, 0 3px 6px rgba(0,0,0,.25)}
+.tk-instr-ico svg{width:20px; height:20px}
+.tk-check{min-width:min(260px, 80%); min-height:54px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; gap:10px; font:700 21px var(--serif)}
+.tk-check::after{border-radius:999px}
+.tk-checkico{display:inline-flex; width:24px; height:24px} .tk-checkico svg{width:100%; height:100%}
+
+/* 25.12: фразы ↔ картинки */
+.mt{display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:8px; align-items:stretch}
+.mt-list{display:flex; flex-direction:column; justify-content:space-between; gap:5px}
+.mt-chip{position:relative; display:flex; align-items:center; gap:3px; min-height:40px; padding:2px 4px; border-radius:12px; flex:1;
+  background:linear-gradient(#fdf8ee,#f3e7cf); border:1.5px solid #e2cfa8; box-shadow:0 2px 0 #dcc49a; transition:background .15s, opacity .15s}
+.mt-say{flex:none; width:27px; height:27px; border-radius:50%; border:1.5px solid #d8c196; background:#fbf3e3; color:var(--berry); display:grid; place-items:center; cursor:pointer; padding:0}
+.mt-say svg{width:16px; height:16px}
+.mt-text{flex:1; min-width:0; align-self:stretch; display:flex; align-items:center; justify-content:space-between; gap:4px; border:0; background:none; padding:2px 2px 2px 2px; cursor:pointer; text-align:left;
+  font:800 clamp(12.5px, 3.6vw, 15.5px)/1.15 var(--sans); color:var(--ink-warm)}
+.mt-num{display:none; flex:none; width:21px; height:21px; border-radius:50%; place-items:center; font:800 12px var(--sans); color:var(--cream); background:var(--berry)}
+.mt-chip.done .mt-num{display:grid}
+.mt-chip.done{background:#efe3c8; opacity:.82}
+.mt-chip.sel{background:var(--blush); border-color:var(--berry); box-shadow:0 0 0 2px var(--berry) inset, 0 2px 0 #c99a92}
+.mt-pics{display:grid; grid-template-columns:1fr 1fr; gap:8px; align-content:space-between}
+.mt-cell{min-width:0}
+.mt-pic{position:relative; display:block; width:100%; aspect-ratio:208/176; padding:0; border:3px solid #fbf3e3; border-radius:14px; overflow:hidden; cursor:pointer;
+  background:#e8dcc4; box-shadow:0 0 0 1px #dcc49a, 0 3px 6px rgba(60,30,10,.25); transition:transform .15s, box-shadow .15s}
+.mt-pic img{display:block; width:100%; height:100%; object-fit:cover; -webkit-user-select:none; user-select:none}
+.mt-dot{position:absolute; left:5px; top:5px; width:24px; height:24px; border-radius:50%; border:2px solid #fbf3e3; background:rgba(251,243,227,.35);
+  box-shadow:0 1px 3px rgba(0,0,0,.35); display:grid; place-items:center; font:800 12.5px var(--sans); color:var(--cream)}
+.mt-pic.filled .mt-dot{background:var(--berry)}
+.mt-pic.target{box-shadow:0 0 0 2px var(--gold), 0 3px 6px rgba(60,30,10,.25)}
+.mt-pic.sel{box-shadow:0 0 0 3px var(--berry), 0 3px 6px rgba(60,30,10,.25); transform:scale(.97)}
+.mt-pic.ok{border-color:var(--ok-warm); box-shadow:0 0 0 2px var(--ok-warm)}
+.mt-pic.bad{border-color:var(--err-warm); box-shadow:0 0 0 2px var(--err-warm)}
+.mt-pic.ok .mt-dot{background:var(--ok-warm)} .mt-pic.bad .mt-dot{background:var(--err-warm)}
+.mt-ans{margin-top:3px; text-align:center; font:600 11px/1.2 var(--sans); color:#7a5f52}
+.mt-ans b{display:block; font:700 12px/1.2 var(--sans); color:var(--ok-warm)}
+.mt-pic:focus-visible,.mt-text:focus-visible,.mt-say:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+@media (min-width:600px){ .mt{gap:16px} .mt-list{gap:8px} .mt-pics{gap:12px} .mt-say{width:34px; height:34px} }
 </style>
 </head>
 <body>
@@ -947,16 +1017,16 @@ const DAYS = [
 { date:'2026-12-25', section:'vocab', type:'match', graded:true, title:'Лексика 1', en:'Vocabulary',
   instr:'Соедини фразу с картинкой. Нажми на фразу, потом на картинку.',
   items:[
-    {phrase:'decorate the Christmas tree', tr:'наряжать ёлку', pic:'🎄'},
-    {phrase:'hang fairy lights', tr:'вешать гирлянду', pic:'✨'},
-    {phrase:'wrap presents', tr:'заворачивать подарки', pic:'🎁'},
-    {phrase:'watch the fireworks', tr:'смотреть салют', pic:'🎆'},
-    {phrase:'have a festive dinner', tr:'устраивать праздничный ужин', pic:'🍽️'},
-    {phrase:'go sledging', tr:'кататься на санках', pic:'🛷'},
-    {phrase:'go to the skating rink', tr:'ходить на каток', pic:'⛸️'},
-    {phrase:'make a snowman', tr:'лепить снеговика', pic:'⛄'},
-    {phrase:'visit a Christmas market', tr:'ходить на рождественскую ярмарку', pic:'🏮'},
-    {phrase:'make a wish', tr:'загадать желание', pic:'🌟'},
+    {phrase:'decorate the Christmas tree', tr:'наряжать ёлку', pic:'🎄', img:'tree'},
+    {phrase:'hang fairy lights', tr:'вешать гирлянду', pic:'✨', img:'lights'},
+    {phrase:'wrap presents', tr:'заворачивать подарки', pic:'🎁', img:'presents'},
+    {phrase:'watch the fireworks', tr:'смотреть салют', pic:'🎆', img:'fireworks'},
+    {phrase:'have a festive dinner', tr:'устраивать праздничный ужин', pic:'🍽️', img:'dinner'},
+    {phrase:'go sledging', tr:'кататься на санках', pic:'🛷', img:'sledging'},
+    {phrase:'go to the skating rink', tr:'ходить на каток', pic:'⛸️', img:'skating'},
+    {phrase:'make a snowman', tr:'лепить снеговика', pic:'⛄', img:'snowman'},
+    {phrase:'visit a Christmas market', tr:'ходить на рождественскую ярмарку', pic:'🏮', img:'market'},
+    {phrase:'make a wish', tr:'загадать желание', pic:'🌟', img:'wish'},
   ]},
 { date:'2026-12-26', section:'grammar', type:'gaps', graded:true, title:'Задания 20–28', en:'Grammar', name:'Time Travel: 1700',
   instr:I_2028, heading:'A New Date for New Year',
@@ -1555,31 +1625,39 @@ const TYPE_ICON = {
   final:'<path d="M12 3l2.6 5.8 6.4.6-4.8 4.2 1.4 6.2L12 16.6 6.4 19.8l1.4-6.2L3 9.4l6.4-.6z"/>',
 };
 const typeIcon = s => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${TYPE_ICON[s]}</svg>`;
+const BACK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#8E1F24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SPEAKER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SWIRL = '<svg viewBox="0 0 60 20" aria-hidden="true"><path d="M58 10 H30 C22 10 18 4 12 4 C6 4 3 9 6 13 C9 16 14 13 12 10" fill="none" stroke="#D9A441" stroke-width="1.8" stroke-linecap="round"/><circle cx="58" cy="10" r="2" fill="#D9A441"/></svg>';
 
 function showDay(d){
   const a = screen();
   document.body.classList.add('home', 'task');
   const idx = DAYS.indexOf(d) + 1;
-  // узкая липкая полоска: назад · название окошка · звёзды
+  // верх: назад · бирка «Day N» с бантом · звёзды
   a.append(h('header', {class:'tk-top'},
-    h('button', {type:'button', class:'tk-backbtn', 'aria-label':'Back to calendar', onclick:showHome}, '←'),
-    h('div', {class:'tk-topmid'},
-      h('h1', {class:'tk-toptitle'}, d.name || d.title),
-      h('div', {class:'tk-topsub'}, `${ddmm(d.date)} · Day ${idx} of ${DAYS.length}`)),
+    h('button', {type:'button', class:'tk-backbtn', 'aria-label':'Back to calendar', onclick:showHome, html:BACK_SVG}),
+    h('div', {class:'tk-dayplaque'},
+      h('span', {class:'hm-plaque-bg', html:plaqueSVG()}),
+      h('img', {class:'tk-daybow', src:IMG.bow, alt:''}),
+      h('h1', {class:'tk-daytitle'}, h('span', {class:'tk-daystar', html:'★'}), `Day ${idx}`, h('span', {class:'tk-daystar', html:'★'}))),
     h('div', {class:'hm-pill tk-pill', title:'Stars'}, h('span', {html:starImg('hm-pillstar')}), h('b', {}, String(stars())))));
 
   document.body.classList.toggle('wide', ['tfns','headings'].includes(d.type));
   const card = h('article', {class:'tk-card tk-' + d.type});
+  // синяя лента раздела с еловыми веточками, наезжает на верх карточки
+  card.append(h('div', {class:'tk-banner'},
+    h('span', {class:'tk-bsprig l', html:svgSprig()}),
+    h('span', {class:'tk-btxt'}, h('span', {class:'tk-ico', html:typeIcon(d.section)}), SECTION[d.section].en),
+    h('span', {class:'tk-bsprig r', html:svgSprig()})));
   card.append(h('div', {class:'tk-head'},
-    h('span', {class:'tk-label'}, h('span', {class:'tk-ico', html:typeIcon(d.section)}), SECTION[d.section].en),
-    h('span', {class:'tk-sub'}, d.name ? d.title : SECTION[d.section].ru)));
+    h('span', {class:'tk-sub'}, [ddmm(d.date), d.name, d.title].filter(Boolean).join(' · '))));
   const saved = state.progress[d.date];
   if (saved && d.type !== 'final')
     card.append(h('div', {class:'tk-note'}, d.graded
       ? `Это окошко уже выполнено: ${saved.correct} из ${saved.total}. Можно пройти ещё раз — результат не изменится.`
       : 'Это окошко уже выполнено. Можно пройти ещё раз.'));
-  card.append(h('div', {class:'tk-instr'}, d.instr));
+  card.append(h('div', {class:'tk-instr'}, h('span', {class:'tk-instr-ico', html:typeIcon(d.section)}), h('span', {}, d.instr)));
   if (['gaps','tfns','headings'].includes(d.type))
     card.append(h('img', {class:'tk-illu', src:`images/tasks/${d.date}.jpg`, alt:'', onerror:e => e.target.remove()}));
 
@@ -1591,7 +1669,8 @@ function showDay(d){
   if (task.check){
     let checked = false;
     const live = h('p', {class:'tk-live', 'aria-live':'polite'});
-    const checkBtn = h('button', {type:'button', class:'tk-check', onclick:doCheck}, 'Check');
+    const checkLbl = h('span', {}, 'Check');
+    const checkBtn = h('button', {type:'button', class:'tk-check', onclick:doCheck}, h('span', {class:'tk-checkico', html:CHECK_SVG}), checkLbl);
     const revealBtn = h('button', {type:'button', class:'tk-reveal hidden', onclick:() => { task.reveal(); revealBtn.disabled = true; }}, 'Show answers');
     async function doCheck(){
       if (!checked && task.blanks() > 0 && !confirm('Заполнены не все ответы. Всё равно проверить?')) return;
@@ -1599,7 +1678,7 @@ function showDay(d){
       const bk = card.querySelector('.book'); if (bk && bk.showQ) bk.showQ();
       if (!checked){
         checked = true;
-        checkBtn.textContent = 'Check again';
+        checkLbl.textContent = 'Check again';
         revealBtn.classList.remove('hidden');
         live.textContent = 'Можно исправить ошибки и проверить снова — на результат это уже не влияет.';
         checkBtn.disabled = true;
@@ -1610,7 +1689,7 @@ function showDay(d){
       }
     }
     card.append(h('div', {class:'tk-actions'},
-      h('div', {class:'tk-checkrow'}, h('span', {class:'tk-swirl l', html:SWIRL}), checkBtn, h('span', {class:'tk-swirl r', html:SWIRL})),
+      h('div', {class:'tk-checkrow'}, checkBtn),
       revealBtn, live));
   }
   card.append(resultBox);
@@ -1792,17 +1871,29 @@ const RENDER = {
 
   // 25.12 — фраза ↔ картинка (тап по фразе, потом по картинке)
   match(d){
-    const n = d.items.length, assign = Array(n).fill(null);
+    // слева фразы, справа картинки 2×5; пара получает общий номер (кружок на фразе и на картинке)
+    const n = d.items.length, assign = Array(n).fill(null);   // assign[картинка] = фраза
     let selChip = null, selPic = null;
-    const pool = h('div', {class:'pool'});
-    const chips = d.items.map((it,i) => h('button', {type:'button', class:'chip', onclick:() => tapChip(i)}, it.phrase));
-    shuffle([...chips.keys()]).forEach(i => pool.append(chips[i]));
-    const pics = d.items.map((it,i) => {
-      const slot = h('div', {class:'slot'}, '—'), ans = h('div', {class:'answer hidden'});
-      const el = h('button', {type:'button', class:'pic', onclick:() => tapPic(i)}, h('div', {class:'emoji'}, it.pic), slot, ans);
-      return { el, slot, ans };
+    const order = shuffle([...Array(n).keys()]);               // порядок фраз на экране
+    const num = i => order.indexOf(i) + 1;
+    const canSay = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+    const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .9; speechSynthesis.speak(u); } catch(e){} };
+    const chips = d.items.map((it,i) => {
+      const badge = h('span', {class:'mt-num', 'aria-hidden':'true'});
+      const el = h('div', {class:'mt-chip'},
+        canSay ? h('button', {type:'button', class:'mt-say', 'aria-label':'Listen: ' + it.phrase, onclick:() => say(it.phrase), html:SPEAKER_SVG}) : null,
+        h('button', {type:'button', class:'mt-text', onclick:() => tapChip(i)}, h('span', {}, it.phrase), badge));
+      return { el, badge };
     });
-    const grid = h('div', {class:'pics'}); shuffle([...pics.keys()]).forEach(i => grid.append(pics[i].el));
+    const list = h('div', {class:'mt-list'}); order.forEach(i => list.append(chips[i].el));
+    const pics = d.items.map((it,i) => {
+      const dot = h('span', {class:'mt-dot', 'aria-hidden':'true'}), ans = h('div', {class:'mt-ans hidden'});
+      const el = h('button', {type:'button', class:'mt-pic', onclick:() => tapPic(i)},
+        h('img', {src:`images/vocab/${it.img}.webp`, alt:'', draggable:'false'}), dot);
+      return { el, dot, ans, wrap:h('div', {class:'mt-cell'}, el, ans) };
+    });
+    const grid = h('div', {class:'mt-pics'});
+    shuffle([...pics.keys()]).forEach((i,k) => { pics[i].el.setAttribute('aria-label', 'Picture ' + (k+1)); grid.append(pics[i].wrap); });
     function put(pic, chip){ const old = assign.indexOf(chip); if (old >= 0) assign[old] = null; assign[pic] = chip; selChip = selPic = null; draw(); }
     function tapChip(i){ if (selPic != null) return put(selPic, i); selChip = selChip === i ? null : i; draw(); }
     function tapPic(i){
@@ -1811,19 +1902,23 @@ const RENDER = {
       selPic = selPic === i ? null : i; draw();
     }
     function draw(){
-      chips.forEach((c,i) => { c.classList.toggle('hidden', assign.includes(i)); c.classList.toggle('sel', selChip === i); });
+      chips.forEach((c,i) => {
+        const used = assign.includes(i);
+        c.el.classList.toggle('done', used); c.el.classList.toggle('sel', selChip === i);
+        c.badge.textContent = used ? num(i) : '';
+      });
       pics.forEach((p,i) => {
-        p.slot.textContent = assign[i] != null ? d.items[assign[i]].phrase : (selChip != null || selPic === i ? 'нажми сюда' : '—');
+        p.dot.textContent = assign[i] != null ? num(assign[i]) : '';
         p.el.classList.toggle('filled', assign[i] != null);
         p.el.classList.toggle('sel', selPic === i);
+        p.el.classList.toggle('target', selChip != null);
       });
-      pool.classList.toggle('hidden', !assign.includes(null));
     }
     draw();
-    return { el:h('div', {}, pool, grid),
+    return { el:h('div', {class:'mt'}, list, grid),
       blanks:() => assign.filter(x => x == null).length,
       check(){ let c = 0; pics.forEach((p,i) => { const ok = assign[i] === i; if (ok) c++; mark(p.el, ok); }); return { correct:c, total:n }; },
-      reveal(){ pics.forEach((p,i) => { p.ans.textContent = `${d.items[i].phrase} — ${d.items[i].tr}`; p.ans.classList.remove('hidden'); }); } };
+      reveal(){ pics.forEach((p,i) => { p.ans.replaceChildren(h('b', {}, d.items[i].phrase), h('span', {}, d.items[i].tr)); p.ans.classList.remove('hidden'); }); } };
   },
 
   // 20–28 и 29–34: текст с пропусками, слово заглавными
