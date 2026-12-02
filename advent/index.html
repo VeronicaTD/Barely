@@ -952,6 +952,89 @@ body.task .tk-card::after{inset:8px; border-radius:16px}
 .mt-ans b{display:block; font:700 12px/1.2 var(--sans); color:var(--ok-warm)}
 .mt-pic:focus-visible,.mt-text:focus-visible,.mt-say:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
 @media (min-width:600px){ .mt{gap:16px} .mt-list{gap:8px} .mt-pics{gap:12px} .mt-say{width:34px; height:34px} }
+
+/* =====================================================================
+   ПРАВКИ 03.12: названия окошек, склеенное аудио, сноска, ✓/✕, выполненные дверки
+   ===================================================================== */
+/* лента: маленькая строка «дата · type» и крупное название */
+.tk-banner{max-width:calc(100% - 8px)}
+.tk-btxt{flex-direction:column; gap:1px; padding:6px 20px 8px; white-space:normal; text-align:center; min-width:0}
+.tk-bmeta{display:inline-flex; align-items:center; gap:5px; font:700 11.5px/1.2 var(--sans); letter-spacing:.4px; color:#e9cf8f; font-style:normal}
+.tk-bmeta .tk-ico{width:14px; height:14px}
+body.task .tk-btitle{margin:0; font:italic 700 clamp(18px, 5.4vw, 25px)/1.12 var(--serif); color:var(--cream)}
+.tk-bsprig{flex:none}
+body.task .tk-card{margin-top:44px; padding-top:48px}
+.tk-banner{left:6px; right:6px; max-width:none; transform:translateY(-50%); justify-content:center}
+.tk-btxt{max-width:calc(100% - 56px)}
+
+/* склеенная запись: подсветка звучащего вопроса, плеер «прилипает», пока играет */
+.pl-sticky{position:relative; z-index:6; margin-bottom:6px}
+.pl-sticky:has(.player.playing){position:sticky; top:72px}
+.player.joined .spk{transition:color .2s}
+.player.playing .spk{color:var(--berry-dark)}
+.player.loading .pl-btn{opacity:.45}
+.player.loading .pl-time{animation:pl-blink 1.2s ease-in-out infinite}
+@keyframes pl-blink{50%{opacity:.4}}
+.pl-msg{color:var(--berry)}
+body.task .item.now{border-color:var(--gold); background:#fff6dc; box-shadow:0 0 0 2px rgba(217,164,65,.55), 0 0 14px rgba(255,204,102,.45)}
+
+/* светящееся слово и сноска */
+.glow-word{cursor:pointer; border-radius:4px; padding:0 2px; color:#7a3d00; font-weight:700;
+  text-shadow:0 0 6px rgba(255,190,70,.75), 0 0 1px rgba(255,214,120,.9); background:rgba(255,214,120,.18);
+  animation:glow-pulse 2.6s ease-in-out infinite; -webkit-tap-highlight-color:transparent}
+.glow-word.open{background:rgba(255,214,120,.38)}
+.glow-word:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+@keyframes glow-pulse{50%{text-shadow:0 0 11px rgba(255,190,70,.95), 0 0 2px rgba(255,214,120,1)}}
+.glow-note{position:absolute; z-index:80; padding:12px 14px; border-radius:12px; background:#fbf3e3; opacity:1;
+  color:var(--ink-warm); font:500 14px/1.45 var(--sans); box-shadow:0 6px 18px rgba(0,0,0,.35), 0 0 0 1.5px #d9a441; animation:note-in .18s ease-out}
+.glow-note::after{content:""; position:absolute; inset:4px; border:1.3px dashed rgba(142,31,36,.45); border-radius:9px; pointer-events:none}
+.glow-note b{color:var(--berry)}
+.glow-tail{position:absolute; left:var(--tail); top:-8px; width:14px; height:14px; margin-left:-7px; background:#fbf3e3; transform:rotate(45deg);
+  box-shadow:-1.5px -1.5px 0 #d9a441}
+.glow-note.up .glow-tail{top:auto; bottom:-8px; box-shadow:1.5px 1.5px 0 #d9a441}
+@keyframes note-in{from{opacity:0; transform:translateY(-4px)}}
+@media (prefers-reduced-motion: reduce){ .glow-word{animation:none} .glow-note{animation:none} }
+
+/* 03.01: круглые кнопки ✓ / ✕ */
+.fe-line{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.fe-s{flex:1 1 200px; min-width:0}
+.fe-btns{display:flex; gap:8px; margin-left:auto}
+.fe-btn{width:38px; height:38px; padding:0; border-radius:50%; cursor:pointer; display:grid; place-items:center; position:relative;
+  border:0; background:#f8eedb; color:#9c8468; box-shadow:0 2px 0 #e0cba3, inset 0 0 0 1.5px #d8c196; transition:background .15s, color .15s}
+.fe-btn::after{content:""; position:absolute; inset:3px; border-radius:50%; border:1.1px dashed rgba(142,31,36,.3); pointer-events:none}
+.fe-btn svg{width:19px; height:19px}
+.fe-btn.fe-yes.sel{background:var(--ok-warm); color:#fff; box-shadow:0 2px 0 #3d5d2c}
+.fe-btn.fe-no.sel{background:var(--berry); color:#fff; box-shadow:0 2px 0 var(--berry-dark)}
+.fe-btn.sel::after{border-color:rgba(255,255,255,.55)}
+.fe-btn:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+body.task .fe-inp{display:block; width:min(220px, 100%); margin-top:8px; padding:7px 10px; border:1.5px solid #d8c196; border-radius:10px;
+  background:#fffaf1; font:700 15px var(--sans); color:var(--berry-dark)}
+body.task .fe-inp.hidden{display:none}
+body.task .fe-inp:focus{outline:none; border-color:var(--berry)}
+
+/* письмо: каждая часть с новой строки */
+.paper p{margin:0 0 8px}
+.paper .paper-sign{margin-top:0}
+
+/* выполненные дверки */
+.s-done .hm-face{filter:drop-shadow(0 0 1.5px rgba(246,210,122,.95)) drop-shadow(0 0 7px rgba(255,204,102,.6)) drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.s-done .hm-tag:not(.tg-ticket){padding:.12em .45em .16em; border-radius:10px;
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,240,200,.62), rgba(255,226,150,.35) 60%, rgba(255,226,150,0) 100%)}
+.s-done .hm-tag.tg-ticket{background-color:#fff4d8; box-shadow:0 2px 0 #d9a441, 0 0 8px rgba(255,204,102,.6)}
+.s-done .hm-tag{flex-direction:column; align-items:center}
+.hm-dsub{display:block; margin-top:2px; font:800 clamp(8.5px, min(12cqh, 9cqw), 13px)/1 var(--sans); font-style:normal; letter-spacing:.2px; color:inherit; white-space:nowrap}
+.hm-tag .hm-dsub{color:var(--berry)} .ink-light .hm-dsub{color:var(--cream)} .ink-pine .hm-dsub{color:var(--pine)}
+.hm-stitch{position:absolute!important; right:4%; top:5%; width:clamp(18px, min(30cqh, 24cqw), 30px); aspect-ratio:1; z-index:6!important;
+  filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.45))}
+.hm-stitch svg{display:block; width:100%; height:100%}
+.just-done .st-mask{animation:st-draw .6s ease-out .25s both}
+.just-done .hm-stitch{animation:st-pop .5s ease-out both}
+@keyframes st-draw{from{stroke-dasharray:1; stroke-dashoffset:1} to{stroke-dasharray:1; stroke-dashoffset:0}}
+@keyframes st-pop{from{transform:scale(.4); opacity:0} 70%{transform:scale(1.12); opacity:1}}
+.door-snow{position:fixed; z-index:60; pointer-events:none; overflow:visible}
+.door-snow i{position:absolute; top:-6px; color:#fff; font-style:normal; text-shadow:0 0 4px rgba(255,255,255,.8); animation:door-snow 1.6s ease-in both}
+@keyframes door-snow{from{transform:translateY(-10px); opacity:0} 20%{opacity:1} to{transform:translateY(70px) rotate(90deg); opacity:0}}
+@media (prefers-reduced-motion: reduce){ .just-done .st-mask,.just-done .hm-stitch{animation:none} .door-snow{display:none} }
 </style>
 </head>
 <body>
@@ -979,21 +1062,23 @@ const SIM_TODAY = PREVIEW && /^\d{4}-\d{2}-\d{2}$/.test(QS.get('today') || '') ?
    Для каждой записи можно указать несколько имён — берётся первое найденное.
    ===================================================================== */
 const AUDIO = {
+  // 30.12: четыре диалога склеиваются в одну запись (паузы 2 / 5 / 2 с)
   '2026-12-30': {
     A: ['audio/listening_30-12_A.mp3', 'audio/Dialog 1.mp3'],
     B: ['audio/listening_30-12_B.mp3'],
     C: ['audio/listening_30-12_C.mp3'],
     D: ['audio/listening_30-12_D.mp3'],
   },
+  // 04.01: одно интервью, один файл
   '2027-01-04': ['audio/listening_04-01.mp3', 'audio/listening_06-01.mp3'],
-  // 08.01: сейчас один файл на всех говорящих, без пауз между ними, поэтому подписей «Speaker A…E» нет.
-  // Вариант 1 — пять отдельных файлов (подписи и паузы 2,5 с появятся сами):
-  //   files: ['audio/listening_08-01_A.mp3', 'audio/listening_08-01_B.mp3', ...]
-  // Вариант 2 — один файл + секунда начала каждого говорящего:
-  //   file: [...], marks: [{t:0, label:'Speaker A'}, {t:21, label:'Speaker B'}, ...]
+  // 08.01: пять файлов A–E склеиваются в одну запись. Пока их нет — играет общий файл (без подписей «Speaker A…»).
   '2027-01-08': {
-    file: ['audio/listening_08-01.mp3'],
-    marks: null,
+    A: ['audio/listening_08-01_A.mp3'],
+    B: ['audio/listening_08-01_B.mp3'],
+    C: ['audio/listening_08-01_C.mp3'],
+    D: ['audio/listening_08-01_D.mp3'],
+    E: ['audio/listening_08-01_E.mp3'],
+    fallback: ['audio/listening_08-01.mp3'],
   },
 };
 
@@ -1013,9 +1098,12 @@ const SECTION = {
 const I_2028 = 'Преобразуйте слова, напечатанные заглавными буквами, так, чтобы они грамматически соответствовали содержанию текста.';
 const I_2934 = 'Образуйте от слов, напечатанных заглавными буквами, однокоренные слова так, чтобы они грамматически и лексически соответствовали содержанию текста.';
 
+const LETTER_OPEN = 'Thanks for your email. It was nice to hear from you.';
+const LETTER_CLOSE = 'That\'s all for now. I have to go to finish my homework. I hope to hear from you soon.';
+
 const DAYS = [
-{ date:'2026-12-25', section:'vocab', type:'match', graded:true, title:'Лексика 1', en:'Vocabulary',
-  instr:'Соедини фразу с картинкой. Нажми на фразу, потом на картинку.',
+{ date:'2026-12-25', section:'vocab', type:'match', graded:true, title:'Лексика 1', en:'Vocabulary', name:'Winter Words',
+  instr:'Соедини фразу с картинкой.',
   items:[
     {phrase:'decorate the Christmas tree', tr:'наряжать ёлку', pic:'🎄', img:'tree'},
     {phrase:'hang fairy lights', tr:'вешать гирлянду', pic:'✨', img:'lights'},
@@ -1039,7 +1127,7 @@ const DAYS = [
     {s:'The show was ___, and people talked about it for a long time.', w:'AMAZE', a:['amazing']},
     {s:'Since then, New Year ___ in Russia on 1 January.', w:'CELEBRATE', a:['has been celebrated']},
   ]},
-{ date:'2026-12-27', section:'writing', type:'writing', graded:false, title:'Письмо 1', en:'Writing',
+{ date:'2026-12-27', section:'writing', type:'writing', graded:false, title:'Письмо 1', en:'Writing', name:'A Letter from Emma',
   instr:'Прочитай письмо Эммы и ответь на её 3 вопроса. Начало и конец письма уже готовы. На каждый вопрос — 2–3 предложения.',
   from:'Emma@mail.uk', subject:'New Year', friend:'Emma',
   letter:[
@@ -1048,14 +1136,13 @@ const DAYS = [
     'I\'ve got to go now — Mum is calling me to help with dinner. Write back soon!',
     'Love,<br>Emma'],
   questions:['How do people in your family usually celebrate New Year?','What presents do you like to get and why?','What do you like doing in the winter holidays?'],
-  open:['Hi Emma,','Thanks for your email! It was great to hear about your school party.'],
-  close:['Sorry, I have to go now — my mum wants me to help her decorate the Christmas tree. Write back soon!','Best wishes,'],
+  open:['Dear Emma,', LETTER_OPEN], close:[LETTER_CLOSE, 'Best wishes,'],
   sample:[
     'In my family, we usually celebrate New Year at home. We decorate the Christmas tree and have a festive dinner together.',
     'I like getting books and warm clothes because they are useful. I also love sweets!',
     'In the winter holidays, I like going skating with my friends. I also enjoy staying up late and watching films.'],
   checklist:['Я ответил(а) на все 3 вопроса?','В ответе на вопрос 2 есть причина (because)?','В каждом ответе минимум 2 предложения?','Предложения начинаются с большой буквы и заканчиваются точкой?'] },
-{ date:'2026-12-28', section:'wordform', type:'gaps', graded:true, title:'Задания 29–34', en:'Word formation',
+{ date:'2026-12-28', section:'wordform', type:'gaps', graded:true, title:'Задания 29–34', en:'Word formation', name:'Market Magic',
   instr:I_2934, heading:'Christmas Markets', hints:['gingerbread — имбирный пряник'],
   items:[
     {s:'Christmas markets are ___ all over Europe, especially in Germany and Austria.', w:'FAME', a:['famous']},
@@ -1066,7 +1153,7 @@ const DAYS = [
     {s:'You can also buy ___ presents for your family, such as warm socks or candles.', w:'USE', a:['useful']},
     {s:'The ___ usually continue until Christmas Eve.', w:'CELEBRATE', a:['celebrations']},
   ]},
-{ date:'2026-12-29', section:'reading', type:'tfns', graded:true, title:'Задания 13–19', en:'Reading',
+{ date:'2026-12-29', section:'reading', type:'tfns', graded:true, title:'Задания 13–19', en:'Reading', name:'New Year Around the World',
   instr:'Прочитай текст. Определи, какие утверждения соответствуют содержанию текста (True), какие не соответствуют (False) и о чём в тексте не сказано (Not stated).',
   heading:'New Year Around the World',
   text:[
@@ -1075,6 +1162,8 @@ const DAYS = [
     'In Scotland, the New Year celebration is called Hogmanay. One famous tradition is "first-footing": the first person who enters a house after midnight should bring small gifts, for example, coal or shortbread.',
     'In Brazil, many people wear white clothes on New Year\'s Eve and go to the beach. They jump over seven waves and make a wish for each one.'],
   hints:['Hogmanay — шотландский Новый год','first-footing — обычай «первого гостя» после полуночи','shortbread — шотландское песочное печенье'],
+  // светящиеся слова со сноской: слово → текст сноски
+  notes:{ coal:'a small piece of coal is a lucky New Year gift in Scotland. It means that the house will be warm all year.' },
   items:[
     {s:'In Spain, people eat one grape every month of the year.', a:'F'},
     {s:'In Japan, temple bells ring 108 times on New Year\'s Eve.', a:'T'},
@@ -1089,17 +1178,17 @@ const DAYS = [
     {audio:'C', q:'On New Year\'s Day the skating rink is open …', opts:['in the morning.','in the afternoon and evening.','all day.'], a:1},
     {audio:'D', q:'Kate asks her dad to …', opts:['buy fairy lights.','hang the decorations.','wrap the presents.'], a:1},
   ]},
-{ date:'2026-12-31', section:'bonus', type:'mc', graded:true, title:'Квиз 🎁', en:'Quiz', letters:true,
+{ date:'2026-12-31', section:'bonus', type:'mc', graded:true, title:'Квиз 🎁', en:'Quiz', name:'Midnight Quiz', letters:true,
   instr:'Вспомни текст про Новый год в разных странах и выбери ответ.',
   items:[
     {q:'How many grapes do people eat in Spain at midnight?', opts:['seven','twelve','108'], a:1},
     {q:'What colour do many people wear in Brazil on New Year\'s Eve?', opts:['red','gold','white'], a:2},
     {q:'What is Hogmanay?', opts:['a Japanese temple','New Year in Scotland','a Christmas cake'], a:1},
   ]},
-{ date:'2027-01-01', section:'bonus', type:'wish', graded:false, title:'Открытка 🎁', en:'New Year card',
+{ date:'2027-01-01', section:'bonus', type:'wish', graded:false, title:'Открытка 🎁', en:'New Year card', name:'Make a Wish',
   instr:'Make a wish! Finish the sentence in English (1–2 sentences).',
   placeholder:'…learn to ski and spend more time with my friends.' },
-{ date:'2027-01-02', section:'vocab', type:'letters', graded:true, title:'Лексика 2', en:'Vocabulary',
+{ date:'2027-01-02', section:'vocab', type:'letters', graded:true, title:'Лексика 2', en:'Vocabulary', name:'Missing Letters',
   instr:'Вставь пропущенные буквы. Каждый знак _ — одна буква.',
   items:[
     {p:'d_c_rate the Christmas tree', f:'decorate the Christmas tree', tr:'наряжать ёлку'},
@@ -1111,8 +1200,8 @@ const DAYS = [
     {p:'visit a Christm_s m_rket', f:'visit a Christmas market', tr:'ходить на рождественскую ярмарку'},
     {p:'make a w_sh', f:'make a wish', tr:'загадать желание'},
   ]},
-{ date:'2027-01-03', section:'grammar', type:'finderr', graded:true, title:'Найди ошибку', en:'Grammar',
-  instr:'В некоторых предложениях есть ошибка. Если предложение верное — отметь «Верно». Если есть ошибка — исправь слово.',
+{ date:'2027-01-03', section:'grammar', type:'finderr', graded:true, title:'Найди ошибку', en:'Grammar', name:'Spot the Mistake', uiEn:true,
+  instr:'В некоторых предложениях есть ошибка. Если предложение верное — нажми ✓. Если есть ошибка — нажми ✕ и исправь слово.',
   items:[
     {s:'The fireworks were really amazed.', wrong:'amazed', right:'amazing'},
     {s:'I was bored because there was nothing on TV.'},
@@ -1127,7 +1216,7 @@ const DAYS = [
     {s:'The queue at the skating rink was annoyed.', wrong:'annoyed', right:'annoying'},
     {s:'We were shocked by the price of the Christmas tree.'},
   ]},
-{ date:'2027-01-04', section:'listening', type:'table', graded:true, title:'Аудирование 6–11', en:'Listening',
+{ date:'2027-01-04', section:'listening', type:'table', graded:true, title:'Аудирование 6–11', en:'Listening', name:'Ice Town Interview',
   instr:'Вы услышите интервью с организатором ледового городка. Заполните таблицу. Впишите не более одного слова (без артиклей) из прозвучавшего текста. Числа записывайте буквами. Вы услышите запись дважды.',
   items:[
     {n:6, label:'Organiser\'s job for the rest of the year', a:['architect']},
@@ -1137,7 +1226,7 @@ const DAYS = [
     {n:10, label:'Favourite activity of small children', a:['sledging']},
     {n:11, label:'Hot drink sold in the café', a:['tea']},
   ]},
-{ date:'2027-01-05', section:'wordform', type:'gaps', graded:true, title:'Задания 29–34', en:'Word formation',
+{ date:'2027-01-05', section:'wordform', type:'gaps', graded:true, title:'Задания 29–34', en:'Word formation', name:'Winter Champions',
   instr:I_2934, heading:'Winter Sports',
   items:[
     {s:'Winter is a great time for sport. Many teenagers take part in skiing and skating ___.', w:'COMPETE', a:['competitions']},
@@ -1148,7 +1237,7 @@ const DAYS = [
     {s:'Many ___ skaters started training when they were only four or five.', w:'FAME', a:['famous']},
     {s:'But remember: ice is slippery, so you should never be ___ when you go skating.', w:'CARE', a:['careless']},
   ]},
-{ date:'2027-01-06', section:'reading', type:'headings', graded:true, title:'Задание 12', en:'Reading',
+{ date:'2027-01-06', section:'reading', type:'headings', graded:true, title:'Задание 12', en:'Reading', name:'Snow Days',
   instr:'Прочитай тексты A–C и подбери к каждому заголовок 1–4. Один заголовок лишний.',
   headings:['Fun in the snow','A sweet tradition','Time to rest','Holiday shopping'],
   hints:['tangerines — мандарины'],
@@ -1157,7 +1246,7 @@ const DAYS = [
     {label:'B', text:'In many Russian families, tangerines and chocolates are a must on the New Year table. Children often find sweet presents under the tree, and grandmothers bake pies and biscuits for the whole family.', a:2},
     {label:'C', text:'After the busy New Year night, many people just want to stay at home. They sleep late, watch old films and read books. Doctors say that a few quiet days are good for both the body and the mind.', a:3},
   ]},
-{ date:'2027-01-07', section:'grammar', type:'gaps', graded:true, title:'Задания 20–28', en:'Grammar',
+{ date:'2027-01-07', section:'grammar', type:'gaps', graded:true, title:'Задания 20–28', en:'Grammar', name:'The Christmas Calendar Mystery',
   instr:I_2028, heading:'Why Is Christmas on 7 January?', hints:['carols — рождественские песни (колядки)'],
   items:[
     {s:'In many countries, Christmas ___ on 25 December, but in Russia it is on 7 January.', w:'CELEBRATE', a:['is celebrated']},
@@ -1168,11 +1257,11 @@ const DAYS = [
     {s:'In the past, children went from house to house and sang carols, and they ___ sweets and coins.', w:'GIVE', a:['were given']},
     {s:'Today, for many families Christmas is a quiet and ___ day after the busy New Year celebrations.', w:'RELAX', a:['relaxing']},
   ]},
-{ date:'2027-01-08', section:'listening', type:'speakers', graded:true, title:'Аудирование 5', en:'Listening',
+{ date:'2027-01-08', section:'listening', type:'speakers', graded:true, title:'Аудирование 5', en:'Listening', name:'Holiday Voices',
   instr:'Вы услышите высказывания пяти человек A, B, C, D, E о том, как они проводят зимние каникулы. Подберите к каждому высказыванию рубрику из списка 1–6. Каждую рубрику используйте только один раз. В списке есть одна лишняя рубрика. Вы услышите запись дважды.',
   rubrics:['Time with family','Active holidays','Working during the holidays','Learning something new','Travelling abroad','Helping others'],
   items:[ {label:'A', a:6}, {label:'B', a:2}, {label:'C', a:4}, {label:'D', a:3}, {label:'E', a:1} ]},
-{ date:'2027-01-09', section:'writing', type:'writing', graded:false, title:'Письмо 2', en:'Writing',
+{ date:'2027-01-09', section:'writing', type:'writing', graded:false, title:'Письмо 2', en:'Writing', name:'A Letter from Tom',
   instr:'Прочитай письмо Тома и ответь на его 3 вопроса. Начало и конец письма уже готовы. На каждый вопрос — 2–3 предложения.',
   from:'Tom@mail.uk', subject:'Holidays', friend:'Tom',
   letter:[
@@ -1181,8 +1270,7 @@ const DAYS = [
     'Sorry, I have to finish now — I promised to help my dad clear the snow. Write soon!',
     'Best,<br>Tom'],
   questions:['What did you do during the winter holidays?','What was the best day of the holidays and why?','What would you like to do before school starts?'],
-  open:['Hi Tom,','Thanks for your email! It\'s a pity that the holidays are nearly over.'],
-  close:['I\'m sorry, but I have to go now — my friends are waiting for me. Write back soon!','Best wishes,'],
+  open:['Dear Tom,', LETTER_OPEN], close:[LETTER_CLOSE, 'Best wishes,'],
   sample:[
     'During the winter holidays, I stayed at home with my family. We watched films, went skating and visited our relatives.',
     'The best day was New Year\'s Eve because all my family got together. We had a festive dinner and watched the fireworks at midnight.',
@@ -1192,6 +1280,10 @@ const DAYS = [
   instr:'Последнее окошко! Ответь на 3 вопроса и забери свой сертификат.' },
 ];
 DAYS.forEach(d => d.icon = SECTION[d.section].icon);
+// type — системное название раздела (статистика, сертификат, маленькая подпись); заголовок окошка — d.name
+const typeName = d => SECTION[d.section].en;
+// подписи интерфейса: в окошках с uiEn (03.01) — по-английски
+const ui = (d, ru, en) => d && d.uiEn ? en : ru;
 const FINAL = DAYS[DAYS.length-1];
 // Перемешанный порядок дверок на главном экране (индексы DAYS)
 const DOOR_ORDER = [7,2,12,0,15,4,9,13,1,10,5,16,3,8,14,6,11];
@@ -1279,7 +1371,7 @@ const stars = () => Object.values(state.progress).reduce((s,p) => s + (p.correct
    ЗАПУСК
    ===================================================================== */
 const app = document.getElementById('app');
-function screen(){ app.innerHTML = ''; document.body.classList.remove('home', 'auth', 'task', 'certpage', 'wide'); window.scrollTo(0,0); return app; }
+function screen(){ if (typeof closeGlowNote === 'function') closeGlowNote(); stopAllAudio(); app.innerHTML = ''; document.body.classList.remove('home', 'auth', 'task', 'certpage', 'wide'); window.scrollTo(0,0); return app; }
 
 async function boot(){
   if (PREVIEW){
@@ -1519,13 +1611,26 @@ function toast(msg){
   setTimeout(() => t.classList.add('out'), 1800); setTimeout(() => t.remove(), 2300);
 }
 
+// Вышитая золотая галочка в кружке. Маска (сплошная линия) «прорисовывается», стежки видны сквозь неё.
+function stitchCheckSVG(){
+  const m = nid('stm'), g = nid('stg');
+  return `<svg viewBox="0 0 32 32" aria-hidden="true"><defs>${GOLD(g)}
+    <mask id="${m}"><path class="st-mask" d="M9 16.5l4.6 4.8L23.5 10.5" pathLength="1" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>
+    <circle cx="16" cy="16" r="13.5" fill="#8E1F24" stroke="#f4e8d2" stroke-width="2.2"/>
+    <circle cx="16" cy="16" r="10.6" fill="none" stroke="rgba(244,232,210,.45)" stroke-width=".9" stroke-dasharray="1.6 1.4"/>
+    <path d="M9 16.5l4.6 4.8L23.5 10.5" fill="none" stroke="url(#${g})" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3.1 1.5" mask="url(#${m})"/>
+  </svg>`;
+}
+let justDone = null;   // дата окошка, выполненного только что: на главном его галочка «вышивается»
+
 function doorEl(L, d, stateName, onOpen){
   const p = state.progress[d.date];
   const face = h('span', {class:'hm-face', style:`background-image:url(images/doors/${L.tile}.webp)`});
   const datebox = h('span', {class:'hm-tag' + (L.tag ? ' tg-ticket' : '') + (L.ink ? ' ink-' + L.ink : ''), style:`left:${L.x}%; top:${L.y}%`},
-    h('span', {class:'hm-dt'}, ddmm(d.date)));
+    h('span', {class:'hm-dt'}, ddmm(d.date)),
+    p ? h('span', {class:'hm-dsub'}, d.graded ? `★ ${p.correct}/${p.total}` : 'Done ✓') : null);
   face.append(datebox);
-  if (p) face.append(h('span', {class:'hm-done', title:'Выполнено', html:starImg('')}));
+  if (p) face.append(h('span', {class:'hm-stitch', title:'Done', html:stitchCheckSVG()}));
   if (stateName === 'future') face.append(h('span', {class:'hm-lock', html:svgLockSmall()}));
   const label = `${fmtEn(d.date)}` + (stateName === 'future' ? ', locked' : p ? ', completed' : '');
   const btn = h('button', {type:'button', class:`hm-door s-${stateName} r${L.row}` + (L.span <= 6 ? ' narrow' : ''),
@@ -1608,6 +1713,23 @@ function showHome(){
   }
   a.append(boxEl('', h('div', {class:'hm-tray'}, grid)));
   a.append(groundEl(sticker('gift', 'home-gift')));
+
+  // только что выполненное окошко: галочка вышивается, падает немного снега
+  if (justDone){
+    const i = BOX_LAYOUT.findIndex(L => L.date === justDone);
+    justDone = null;
+    const door = grid.children[i];
+    if (door && door.classList.contains('s-done') && !reduceMotion()){
+      door.classList.add('just-done');
+      requestAnimationFrame(() => {
+        const r = door.getBoundingClientRect(), s = h('div', {class:'door-snow'});
+        s.style.left = r.left + 'px'; s.style.top = r.top + 'px'; s.style.width = r.width + 'px'; s.style.height = r.height + 'px';
+        for (let k = 0; k < 7; k++) s.append(h('i', {style:`left:${8 + Math.random()*84}%; animation-delay:${Math.random()*.5}s; font-size:${9 + Math.random()*7}px`}, '❄'));
+        document.body.append(s); setTimeout(() => s.remove(), 2400);
+      });
+      setTimeout(() => door.classList.remove('just-done'), 2000);
+    }
+  }
 }
 
 /* =====================================================================
@@ -1628,6 +1750,8 @@ const typeIcon = s => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" s
 const BACK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#8E1F24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const SPEAKER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FE_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FE_ERR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 const SWIRL = '<svg viewBox="0 0 60 20" aria-hidden="true"><path d="M58 10 H30 C22 10 18 4 12 4 C6 4 3 9 6 13 C9 16 14 13 12 10" fill="none" stroke="#D9A441" stroke-width="1.8" stroke-linecap="round"/><circle cx="58" cy="10" r="2" fill="#D9A441"/></svg>';
 
 function showDay(d){
@@ -1646,16 +1770,18 @@ function showDay(d){
   document.body.classList.toggle('wide', ['tfns','headings'].includes(d.type));
   const card = h('article', {class:'tk-card tk-' + d.type});
   // синяя лента раздела с еловыми веточками, наезжает на верх карточки
+  // маленькая строка «дата · type», под ней крупно — название окошка (title)
   card.append(h('div', {class:'tk-banner'},
     h('span', {class:'tk-bsprig l', html:svgSprig()}),
-    h('span', {class:'tk-btxt'}, h('span', {class:'tk-ico', html:typeIcon(d.section)}), SECTION[d.section].en),
+    h('div', {class:'tk-btxt'},
+      h('span', {class:'tk-bmeta'}, h('span', {class:'tk-ico', html:typeIcon(d.section)}), `${fmtEn(d.date)} · ${typeName(d)}`),
+      h('h2', {class:'tk-btitle'}, d.name)),
     h('span', {class:'tk-bsprig r', html:svgSprig()})));
-  card.append(h('div', {class:'tk-head'},
-    h('span', {class:'tk-sub'}, [ddmm(d.date), d.name, d.title].filter(Boolean).join(' · '))));
   const saved = state.progress[d.date];
   if (saved && d.type !== 'final')
     card.append(h('div', {class:'tk-note'}, d.graded
-      ? `Это окошко уже выполнено: ${saved.correct} из ${saved.total}. Можно пройти ещё раз — результат не изменится.`
+      ? ui(d, `Это окошко уже выполнено: ${saved.correct} из ${saved.total}. Можно пройти ещё раз — результат не изменится.`,
+              `You have already done this one: ${saved.correct} of ${saved.total}. You can try again — your result won't change.`)
       : 'Это окошко уже выполнено. Можно пройти ещё раз.'));
   card.append(h('div', {class:'tk-instr'}, h('span', {class:'tk-instr-ico', html:typeIcon(d.section)}), h('span', {}, d.instr)));
   if (['gaps','tfns','headings'].includes(d.type))
@@ -1673,19 +1799,21 @@ function showDay(d){
     const checkBtn = h('button', {type:'button', class:'tk-check', onclick:doCheck}, h('span', {class:'tk-checkico', html:CHECK_SVG}), checkLbl);
     const revealBtn = h('button', {type:'button', class:'tk-reveal hidden', onclick:() => { task.reveal(); revealBtn.disabled = true; }}, 'Show answers');
     async function doCheck(){
-      if (!checked && task.blanks() > 0 && !confirm('Заполнены не все ответы. Всё равно проверить?')) return;
+      if (!checked && task.blanks() > 0 && !confirm(ui(d, 'Заполнены не все ответы. Всё равно проверить?', 'Some answers are missing. Check anyway?'))) return;
       const r = task.check();
       const bk = card.querySelector('.book'); if (bk && bk.showQ) bk.showQ();
       if (!checked){
         checked = true;
         checkLbl.textContent = 'Check again';
         revealBtn.classList.remove('hidden');
-        live.textContent = 'Можно исправить ошибки и проверить снова — на результат это уже не влияет.';
+        live.textContent = ui(d, 'Можно исправить ошибки и проверить снова — на результат это уже не влияет.',
+          'You can fix your mistakes and check again — your result will stay the same.');
         checkBtn.disabled = true;
         await record(d, r.correct, r.total, resultBox);
         checkBtn.disabled = false;
       } else {
-        live.textContent = `Сейчас верно: ${r.correct} из ${r.total}. В зачёт идёт первая попытка.`;
+        live.textContent = ui(d, `Сейчас верно: ${r.correct} из ${r.total}. В зачёт идёт первая попытка.`,
+          `Now correct: ${r.correct} of ${r.total}. Only your first try counts.`);
       }
     }
     card.append(h('div', {class:'tk-actions'},
@@ -1720,8 +1848,8 @@ async function record(d, correct, total, box){
   const res = await saveDay(d, correct, total);
   if (!res.ok && res.reason === 'session') return;
   if (!res.ok && res.reason !== 'ended'){
-    box.append(h('div', {class:'note'}, 'Не получилось сохранить результат — проверь интернет. ',
-      h('button', {class:'btn secondary', onclick:() => record(d, correct, total, box)}, 'Сохранить ещё раз')));
+    box.append(h('div', {class:'note'}, ui(d, 'Не получилось сохранить результат — проверь интернет. ', 'Your result was not saved — check your internet connection. '),
+      h('button', {class:'btn secondary', onclick:() => record(d, correct, total, box)}, ui(d, 'Сохранить ещё раз', 'Try again'))));
     return;
   }
   const p = state.progress[d.date] || { correct, total };
@@ -1729,15 +1857,16 @@ async function record(d, correct, total, box){
   card.append(sticker('button', 'tk-sewbtn'));
   const plus = n => h('div', {class:'tk-plus'}, h('span', {html:starImg('tk-plusstar')}), ` +${n}`);
   if (d.graded){
-    card.append(h('div', {class:'muted'}, 'Твой результат (первая попытка)'),
-      h('div', {class:'big'}, `${p.correct} из ${p.total}`), plus(p.correct));
+    card.append(h('div', {class:'muted'}, ui(d, 'Твой результат (первая попытка)', 'Your result (first try)')),
+      h('div', {class:'big'}, ui(d, `${p.correct} из ${p.total}`, `${p.correct} of ${p.total}`)), plus(p.correct));
   } else {
     card.append(h('div', {class:'big'}, '✓ Выполнено'), plus(1));
   }
-  if (res.reason === 'ended') card.append(h('p', {class:'muted small'}, 'Календарь завершён — результат не сохраняется.'));
+  if (res.reason === 'ended') card.append(h('p', {class:'muted small'}, ui(d, 'Календарь завершён — результат не сохраняется.', 'The calendar is over — results are not saved.')));
+  if (!wasSaved && state.progress[d.date]) justDone = d.date;
   if (d.type !== 'final'){
     card.append(h('button', {class:'btn', onclick:() => shareCanvas(drawResult(d, p), `result_${ddmm(d.date)}.png`,
-      `${state.name}: ${ddmm(d.date)} ${d.title} — ${d.graded ? p.correct + ' из ' + p.total : 'выполнено'}`)}, '📤 Send to teacher'));
+      `${state.name}: ${ddmm(d.date)} ${d.name} — ${d.graded ? p.correct + ' из ' + p.total : 'выполнено'}`)}, '📤 Send to teacher'));
     card.append(h('button', {class:'btn ghost', onclick:showHome}, 'Back to calendar'));
   }
   box.append(card);
@@ -1798,6 +1927,65 @@ function bookEl(d, textNodes, qNodes){
       h('section', {class:'bk-page bk-q'}, h('div', {class:'bk-qhead'}, 'Questions'), qNodes)));
   return book;
 }
+/* ---------- Светящееся слово со сноской ----------
+   Разметка: <span class="glow-word" data-note="текст">слово</span>.
+   withNotes(текст, {слово:'сноска'}) сам оборачивает слова; можно вставить такой span и вручную. */
+function glowWord(word, note){
+  return h('span', {class:'glow-word', 'data-note':note, role:'button', tabindex:'0', 'aria-expanded':'false'}, word);
+}
+function withNotes(text, notes){
+  if (!notes) return text;
+  const keys = Object.keys(notes).sort((a,b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp(`\\b(${keys.join('|')})\\b`, 'gi');
+  const out = []; let last = 0, m;
+  while ((m = re.exec(text))){
+    out.push(text.slice(last, m.index));
+    const key = Object.keys(notes).find(k => k.toLowerCase() === m[1].toLowerCase());
+    out.push(glowWord(m[1], notes[key]));
+    last = m.index + m[1].length;
+  }
+  out.push(text.slice(last));
+  return out;
+}
+const glowNote = { pop:null, word:null };
+function closeGlowNote(){
+  if (glowNote.pop) glowNote.pop.remove();
+  if (glowNote.word){ glowNote.word.classList.remove('open'); glowNote.word.setAttribute('aria-expanded', 'false'); }
+  glowNote.pop = glowNote.word = null;
+}
+function openGlowNote(w){
+  closeGlowNote();
+  const pop = h('div', {class:'glow-note', role:'note'}, h('b', {}, w.textContent), ' — ', w.dataset.note, h('span', {class:'glow-tail'}));
+  document.body.append(pop);
+  glowNote.pop = pop; glowNote.word = w;
+  w.classList.add('open'); w.setAttribute('aria-expanded', 'true');
+  placeGlowNote();
+}
+function placeGlowNote(){
+  const { pop, word } = glowNote; if (!pop) return;
+  const r = word.getBoundingClientRect(), vw = document.documentElement.clientWidth, M = 10;
+  const w = Math.min(300, vw - 2*M); pop.style.width = w + 'px';
+  const cx = r.left + r.width/2;
+  const left = Math.max(M, Math.min(vw - M - w, cx - w/2));
+  const ph = pop.offsetHeight;
+  const below = r.bottom + 12 + ph <= innerHeight || r.top - 12 - ph < 0;   // по умолчанию снизу, если снизу нет места — сверху
+  pop.classList.toggle('up', !below);
+  pop.style.left = (left + scrollX) + 'px';
+  pop.style.top = ((below ? r.bottom + 12 : r.top - 12 - ph) + scrollY) + 'px';
+  pop.style.setProperty('--tail', Math.max(16, Math.min(w - 16, cx - left)) + 'px');
+}
+document.addEventListener('click', e => {
+  const w = e.target.closest && e.target.closest('.glow-word');
+  if (w){ e.stopPropagation(); return glowNote.word === w ? closeGlowNote() : openGlowNote(w); }
+  if (glowNote.pop && !glowNote.pop.contains(e.target)) closeGlowNote();
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return closeGlowNote();
+  const w = e.target.closest && e.target.closest('.glow-word');
+  if (w && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); glowNote.word === w ? closeGlowNote() : openGlowNote(w); }
+});
+addEventListener('resize', placeGlowNote);
+
 function hintsEl(d){ return d.hints ? h('div', {class:'hints'}, 'Подсказка: ' + d.hints.join('; ')) : null; }
 
 // Аудио: максимум 2 прослушивания, отсутствующий файл не ломает страницу
@@ -1809,6 +1997,7 @@ function player(cfg){
   // cfg: {segments:[{cands:[..], label}], marks:[{t,label}], max, title}
   let left = cfg.max || 2, busy = false; const max = left;
   const audio = new Audio();
+  (window.__audioStops = window.__audioStops || []).push(() => { audio.pause(); audio.removeAttribute('src'); });
   const btn = h('button', {type:'button', class:'pl-btn', html:PLAY_SVG});
   const spk = h('div', {class:'spk'}, cfg.title || '');
   const fill = h('i'); const bar = h('div', {class:'bar'}, fill);
@@ -1865,6 +2054,113 @@ function player(cfg){
   return el;
 }
 const asList = x => Array.isArray(x) ? x : [x];
+
+// Всё, что звучит, останавливается при уходе с экрана
+window.__audioStops = window.__audioStops || [];
+function stopAllAudio(){ (window.__audioStops || []).forEach(f => { try { f(); } catch(e){} }); window.__audioStops = []; }
+
+/* ---------- Склеенная запись, как на ОГЭ ----------
+   Несколько файлов → один AudioBuffer (Web Audio API): 2 с тишины, файл A, 5 с, файл B … 2 с в конце.
+   Одна кнопка Play, без паузы и перемотки, 2 прослушивания на всё задание.
+   cfg: {parts:[{cands:[...], label}], fallback:{cands, label}, title, onPart(i|null), lead, gap, tail, max} */
+function joinedPlayer(cfg){
+  const max = cfg.max || 2, LEAD = cfg.lead ?? 2, GAP = cfg.gap ?? 5, TAIL = cfg.tail ?? 2;
+  let left = max, busy = false, ready = false, failed = false, buf = null, segs = [], ac = null, src = null, t0 = 0, raf = 0, cur = -2;
+  const btn = h('button', {type:'button', class:'pl-btn', html:PLAY_SVG});
+  const spk = h('div', {class:'spk'}, cfg.title || '');
+  const fill = h('i'); const bar = h('div', {class:'bar'}, fill);
+  const time = h('span', {class:'pl-time'}, 'Loading…');
+  const beads = h('span', {class:'pl-beads', 'aria-hidden':'true'});
+  const leftTxt = h('span', {class:'pl-left'});
+  const msg = h('div', {class:'pl-msg'});
+  const el = h('div', {class:'player joined loading'}, h('div', {class:'pl-inner'}, spk,
+    h('div', {class:'pl-row'}, btn,
+      h('div', {class:'pl-mid'}, h('span', {class:'pl-wave', html:WAVE_SVG}), bar, time),
+      h('div', {class:'pl-count'}, beads, leftTxt)),
+    msg));
+  function upd(){
+    btn.disabled = !ready || busy || left <= 0;
+    btn.setAttribute('aria-label', !ready ? (failed ? 'Audio coming soon' : 'Loading') : busy ? 'Playing' : left > 0 ? `Play (${left} left)` : 'No plays left');
+    beads.innerHTML = Array.from({length:max}, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('');
+    leftTxt.textContent = left > 0 ? `${left} ${left === 1 ? 'play' : 'plays'} left` : 'No plays left';
+    el.classList.toggle('playing', busy); el.classList.toggle('loading', !ready && !failed);
+  }
+  function fail(){ failed = true; ready = false; time.textContent = ''; msg.textContent = 'Audio coming soon'; upd(); }
+
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const decode = (c, ab) => new Promise((res, rej) => { try { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch(e){ rej(e); } });
+  async function loadOne(c, cands){
+    for (const s of asList(cands)){
+      try { const r = await fetch(encodeURI(s)); if (!r.ok) continue; return await decode(c, await r.arrayBuffer()); } catch(e){}
+    }
+    return null;
+  }
+  // моно-дорожка с нужной частотой (если файл декодирован с другой частотой — линейная передискретизация)
+  function mono(b, sr){
+    const n = b.length, chs = b.numberOfChannels, m = new Float32Array(n);
+    for (let c = 0; c < chs; c++){ const d = b.getChannelData(c); for (let i = 0; i < n; i++) m[i] += d[i] / chs; }
+    if (b.sampleRate === sr) return m;
+    const k = b.sampleRate / sr, out = new Float32Array(Math.floor(n / k));
+    for (let i = 0; i < out.length; i++){ const x = i * k, j = Math.floor(x), f = x - j; out[i] = m[j] * (1 - f) + (m[j+1] ?? m[j]) * f; }
+    return out;
+  }
+  (async () => {
+    if (!AC) return fail();
+    try { ac = new AC({ sampleRate:24000 }); } catch(e){ try { ac = new AC(); } catch(e2){ return fail(); } }
+    let parts = await Promise.all(cfg.parts.map(p => loadOne(ac, p.cands)));
+    let labels = cfg.parts.map(p => p.label);
+    if (parts.some(b => !b)){
+      const fb = cfg.fallback ? await loadOne(ac, cfg.fallback.cands) : null;
+      if (!fb) return fail();
+      parts = [fb]; labels = [cfg.fallback.label || ''];
+    }
+    const sr = ac.sampleRate, tracks = parts.map(b => mono(b, sr));
+    const total = Math.round((LEAD + TAIL + GAP * (tracks.length - 1)) * sr) + tracks.reduce((s, t) => s + t.length, 0);
+    buf = ac.createBuffer(1, total, sr);
+    const data = buf.getChannelData(0);
+    let pos = Math.round(LEAD * sr);
+    segs = tracks.map((t, i) => {
+      data.set(t, pos);
+      const seg = { from:i === 0 ? 0 : (pos / sr) - GAP, start:pos / sr, end:(pos + t.length) / sr, label:labels[i] };
+      pos += t.length + Math.round(GAP * sr);
+      return seg;
+    });
+    ready = true; time.textContent = `0:00 / ${fmtT(buf.duration)}`; upd();
+  })();
+
+  function setPart(i){
+    if (i === cur) return; cur = i;
+    spk.textContent = i >= 0 && segs[i].label ? segs[i].label : (cfg.title || '');
+    if (cfg.onPart) cfg.onPart(i >= 0 && segs[i].label ? i : null);
+  }
+  function tick(){
+    if (!busy) return;
+    const t = Math.max(0, ac.currentTime - t0);
+    fill.style.width = Math.min(100, t / buf.duration * 100) + '%';
+    time.textContent = `${fmtT(t)} / ${fmtT(buf.duration)}`;
+    let i = -1; segs.forEach((s, k) => { if (t >= s.from) i = k; });
+    setPart(i);
+    raf = requestAnimationFrame(tick);
+  }
+  function finish(){
+    if (!busy) return;
+    busy = false; cancelAnimationFrame(raf); src = null;
+    fill.style.width = '0'; time.textContent = `0:00 / ${fmtT(buf.duration)}`;
+    setPart(-1); upd();
+  }
+  btn.onclick = () => {
+    if (!ready || busy || left <= 0) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
+    if (ac.state !== 'running') ac.resume().catch(() => {});   // iPhone: включаем звук прямо по нажатию
+    src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+    src.onended = finish;
+    t0 = ac.currentTime + 0.05; src.start(t0);
+    busy = true; left--; upd(); tick();
+  };
+  window.__audioStops.push(() => { busy = false; cancelAnimationFrame(raf); try { src && src.stop(); } catch(e){} try { ac && ac.close(); } catch(e){} });
+  upd();
+  return el;
+}
 
 /* ---------- Типы заданий ---------- */
 const RENDER = {
@@ -1944,7 +2240,7 @@ const RENDER = {
       const row = h('div', {class:'item'}, h('div', {}, h('b', {}, `${i+1}. `), it.s), ch.el);
       return { row, ch, it };
     });
-    return { el:bookEl(d, [h('h2', {}, d.heading), d.text.map(p => h('p', {}, p)), hintsEl(d)], rows.map(r => r.row)),
+    return { el:bookEl(d, [h('h2', {}, d.heading), d.text.map(p => h('p', {}, withNotes(p, d.notes))), hintsEl(d)], rows.map(r => r.row)),
       blanks:() => rows.filter(r => !r.ch.get()).length,
       check(){ let c = 0; rows.forEach(r => { const ok = r.ch.get() === r.it.a; if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
       reveal(){ rows.forEach(r => r.ch.showRight(r.it.a)); } };
@@ -1956,11 +2252,17 @@ const RENDER = {
     const rows = d.items.map((it,i) => {
       const ch = choice(it.opts.map((o,k) => ({ v:k, label:(d.letters ? 'abc'[k] + ') ' : (k+1) + ') ') + o })), null, true);
       const row = h('div', {class:'item'},
-        it.audio ? player({ title:'Dialogue ' + it.audio, segments:[{ cands:asList(map[it.audio] || []) }] }) : null,
-        h('div', {style:'margin-top:6px'}, h('b', {}, `${i+1}. `), it.q), ch.el);
+        h('div', {}, h('b', {}, `${i+1}. `), it.q), ch.el);
       return { row, ch, it };
     });
-    return { el:h('div', {}, rows.map(r => r.row)),
+    // аудирование: одна общая запись над вопросами, звучащий диалог подсвечивает свой вопрос
+    const withAudio = d.items.filter(it => it.audio);
+    const pl = withAudio.length ? joinedPlayer({
+      title:'Dialogues ' + withAudio.map(it => it.audio).join(', '),
+      parts:withAudio.map(it => ({ cands:map[it.audio] || [], label:'Dialogue ' + it.audio })),
+      onPart:i => rows.forEach((r, k) => r.row.classList.toggle('now', k === i)),
+    }) : null;
+    return { el:h('div', {}, pl ? h('div', {class:'pl-sticky'}, pl) : null, rows.map(r => r.row)),
       blanks:() => rows.filter(r => r.ch.get() == null).length,
       check(){ let c = 0; rows.forEach(r => { const ok = r.ch.get() === r.it.a; if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
       reveal(){ rows.forEach(r => r.ch.showRight(r.it.a)); } };
@@ -1993,13 +2295,23 @@ const RENDER = {
 
   // 03.01 — найди ошибку
   finderr(d){
+    // две круглые кнопки-иконки справа от предложения: ✓ (верно) и ✕ (есть ошибка)
     const rows = d.items.map((it,i) => {
-      const inp = h('input', {type:'text', class:'hidden', placeholder:'Напиши правильное слово', autocapitalize:'none', autocomplete:'off', spellcheck:'false', style:'margin-top:8px'});
-      const ch = choice([{v:'ok',label:'Верно'},{v:'err',label:'Есть ошибка'}], v => { inp.classList.toggle('hidden', v !== 'err'); if (v === 'err') inp.focus(); });
+      const inp = h('input', {type:'text', class:'fe-inp hidden', placeholder:'Correct word…', autocapitalize:'none', autocomplete:'off', spellcheck:'false', 'aria-label':`Sentence ${i+1}: correct word`});
+      let val = null;
+      const set = v => {
+        val = v;
+        bOk.classList.toggle('sel', v === 'ok'); bErr.classList.toggle('sel', v === 'err');
+        bOk.setAttribute('aria-pressed', String(v === 'ok')); bErr.setAttribute('aria-pressed', String(v === 'err'));
+        inp.classList.toggle('hidden', v !== 'err'); if (v === 'err') inp.focus();
+      };
+      const bOk = h('button', {type:'button', class:'fe-btn fe-yes', 'aria-label':'Correct', 'aria-pressed':'false', onclick:() => set('ok'), html:FE_OK});
+      const bErr = h('button', {type:'button', class:'fe-btn fe-no', 'aria-label':'There is a mistake', 'aria-pressed':'false', onclick:() => set('err'), html:FE_ERR});
       const ans = h('div', {class:'answer hidden'});
-      inp.classList.add('fe-inp');
-      const row = h('div', {class:'item ferow'}, h('div', {class:'fe-s'}, h('b', {class:'gnum'}, `${i+1}`), ' ', it.s), ch.el, inp, ans);
-      return { row, ch, inp, ans, it };
+      const row = h('div', {class:'item ferow'},
+        h('div', {class:'fe-line'}, h('div', {class:'fe-s'}, h('b', {class:'gnum'}, `${i+1}`), ' ', it.s), h('div', {class:'fe-btns'}, bOk, bErr)),
+        inp, ans);
+      return { row, ch:{ get:() => val }, inp, ans, it };
     });
     return { el:h('div', {}, rows.map(r => r.row)),
       blanks:() => rows.filter(r => !r.ch.get() || (r.ch.get() === 'err' && !r.inp.value.trim())).length,
@@ -2012,7 +2324,7 @@ const RENDER = {
         });
         return { correct:c, total:rows.length };
       },
-      reveal(){ rows.forEach(r => { r.ans.textContent = r.it.right ? `Ошибка: ${r.it.wrong} → ${r.it.right}` : 'Верно, ошибки нет'; r.ans.classList.remove('hidden'); }); } };
+      reveal(){ rows.forEach(r => { r.ans.textContent = r.it.right ? `Mistake: ${r.it.wrong} → ${r.it.right}` : 'Correct — no mistake'; r.ans.classList.remove('hidden'); }); } };
   },
 
   // 04.01 — таблица по аудио
@@ -2048,15 +2360,19 @@ const RENDER = {
   // 08.01 — 5 говорящих ↔ 6 рубрик
   speakers(d){
     const cfg = AUDIO[d.date] || {};
-    const pl = cfg.file ? player({ title:'Speakers A–E', segments:[{ cands:cfg.file }], marks:cfg.marks })
-                        : player({ segments:(cfg.files || []).map((f,i) => ({ cands:asList(f), label:'Speaker ' + 'ABCDE'[i] })) });
     const list = h('ol', {class:'rubrics'}, d.rubrics.map(x => h('li', {}, x)));
     const rows = d.items.map(it => {
       const ch = choice(d.rubrics.map((x,i) => ({ v:i+1, label:String(i+1) })));
       const row = h('div', {class:'item spkrow'}, h('b', {class:'spk-lbl'}, 'Speaker ' + it.label), ch.el);
       return { row, ch, it };
     });
-    return { el:h('div', {}, list, pl, rows.map(r => r.row)),
+    const pl = joinedPlayer({
+      title:'Speakers A–E',
+      parts:d.items.map(it => ({ cands:cfg[it.label] || [], label:'Speaker ' + it.label })),
+      fallback:cfg.fallback ? { cands:cfg.fallback, label:'' } : null,
+      onPart:i => rows.forEach((r, k) => r.row.classList.toggle('now', k === i)),
+    });
+    return { el:h('div', {}, list, h('div', {class:'pl-sticky'}, pl), rows.map(r => r.row)),
       blanks:() => rows.filter(r => r.ch.get() == null).length,
       check(){ let c = 0; rows.forEach(r => { const ok = r.ch.get() === r.it.a; if (ok) c++; mark(r.row, ok); }); return { correct:c, total:rows.length }; },
       reveal(){ rows.forEach(r => r.ch.showRight(r.it.a)); } };
@@ -2274,8 +2590,8 @@ function drawResult(d, p){
   const { c, g } = canvasBase(1080, 1080);
   fitText(g, 'Новогодний календарь ОГЭ', 540, 150, 900, 44, 600, '#667085');
   fitText(g, state.name, 540, 280, 900, 80, 800, '#1d2433');
-  fitText(g, `${fmtLong(d.date)} · ${SECTION[d.section].ru}`, 540, 400, 900, 48, 500, '#1f3a68');
-  fitText(g, d.title.replace(/[^\p{L}\p{N}\s–-]/gu, '').trim(), 540, 470, 900, 48, 500, '#1f3a68');
+  fitText(g, `${fmtLong(d.date)} · ${typeName(d)}`, 540, 400, 900, 44, 500, '#667085');
+  fitText(g, d.name, 540, 475, 900, 56, 700, '#1f3a68');
   fitText(g, d.graded ? `${p.correct} из ${p.total}` : '✓ Выполнено', 540, 680, 900, 150, 800, '#c62f3b');
   if (d.graded) fitText(g, 'первая попытка', 540, 760, 900, 40, 500, '#667085');
   fitText(g, `⭐ Всего звёзд: ${stars()}`, 540, 900, 900, 48, 600, '#1d2433');
