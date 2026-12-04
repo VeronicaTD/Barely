@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Can! Review Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f6ff;--ink:#22304a;--a:#ff8a3d;--b:#4aa8ff;--ok:#2fb86f;--no:#ff6363;--gold:#ffc83d;--vio:#8f7cff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Baloo 2',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap}
+h1{margin:0;font-size:30px;font-weight:800}
+.players{display:flex;gap:10px}
+.pl{background:#fff;border-radius:18px;padding:6px 16px;font-size:20px;font-weight:700;border:4px solid transparent;cursor:pointer;transition:.2s}
+.pl.on{border-color:var(--gold);transform:scale(1.07);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.pl b{font-size:26px;margin-left:6px}
+.tools button{font:inherit;font-size:16px;border:0;border-radius:12px;padding:6px 12px;background:#fff;cursor:pointer;margin-left:6px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:6px 18px 24px;max-width:1200px;margin:0 auto}
+.cat{background:var(--ink);color:#fff;border-radius:14px;padding:8px 4px;text-align:center;font-weight:700;font-size:16px;line-height:1.15;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cat span{font-size:28px}
+.tile{background:linear-gradient(180deg,#fff,#dcefff);border:0;border-radius:14px;font:inherit;font-size:32px;font-weight:800;color:var(--b);height:86px;cursor:pointer;box-shadow:0 4px 0 #a9d3f5;transition:.15s}
+.tile:hover{transform:translateY(-3px)}
+.tile.done{background:#d6e6f2;color:transparent;box-shadow:none;cursor:default}
+.tile.done.win::after{content:"⭐";color:#000;font-size:28px}
+.tile.done.lose::after{content:"•";color:#9fb3c4}
+@media(max-width:760px){.board{gap:5px;padding:4px 6px 20px}.cat{font-size:10px;min-height:56px}.cat span{font-size:18px}.tile{font-size:17px;height:58px}h1{font-size:22px}.pl{font-size:15px}.pl b{font-size:18px}}
+.ov{position:fixed;inset:0;background:rgba(34,48,74,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:26px;width:min(820px,100%);max-height:96vh;overflow:auto;padding:18px 22px;text-align:center;animation:pop .25s;position:relative}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.mtop{padding-right:34px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px;color:#7b8aa0}
+.pts{background:var(--gold);color:var(--ink);border-radius:12px;padding:2px 12px}
+.who{font-size:18px;font-weight:700;color:var(--a);margin-top:4px;min-height:24px}
+.q{font-size:30px;font-weight:800;margin:6px 0;line-height:1.2}
+.text{display:inline-block;font-size:28px;font-weight:700;background:#fff6d6;border-radius:14px;padding:6px 16px;margin:4px 0}
+.pic{min-height:120px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:70px;margin:6px 0}
+.pic .ex{font-size:44px}
+.scene{position:relative;width:340px;height:170px;border-bottom:6px solid #d6b48c;font-size:80px}
+.scene span{position:absolute;bottom:0;line-height:1}
+.opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0;min-height:10px}
+.opts span{background:#eef6ff;border:3px solid var(--b);border-radius:14px;padding:4px 16px;font-size:24px;font-weight:700}
+.ans{font-size:28px;font-weight:800;color:var(--ok);min-height:40px;margin:6px 0;line-height:1.25}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.btns button{font:inherit;font-size:19px;font-weight:700;border:0;border-radius:16px;padding:9px 18px;cursor:pointer;color:#fff}
+.say{background:var(--vio)}.hint{background:var(--b)}.btns .reveal{background:var(--a)}.timer{background:#22304a}
+.yes{background:var(--ok)}.nope{background:var(--no)}.bonus{background:#ffb020;color:var(--ink)!important;font-size:16px!important}
+.bonus.used{opacity:.4;pointer-events:none}
+.x{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;cursor:pointer;color:#9aa8ba}
+.hidden{display:none!important}
+.end h2{font-size:40px;margin:6px 0}
+.conf{position:fixed;top:-20px;font-size:26px;animation:fall linear forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:600px){.q{font-size:22px}.text{font-size:20px}.pic{font-size:50px;min-height:90px}.scene{transform:scale(.75);transform-origin:center bottom;margin:-30px 0 0}.btns button{font-size:15px;padding:8px 12px}.ans{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚲 I Can! Review Board</h1>
+  <div class="players">
+    <div class="pl on" id="p0" title="Click to rename">🦊 <span class="nm">Fox</span><b id="s0">0</b></div>
+    <div class="pl" id="p1" title="Click to rename">🐼 <span class="nm">Panda</span><b id="s1">0</b></div>
+  </div>
+  <div class="tools"><button id="snd">🔊 On</button><button id="reset">↺ New game</button></div>
+</header>
+<div class="board" id="board"></div>
+
+<div class="ov" id="ov"><div class="modal">
+  <button class="x" id="bx">✕</button>
+  <div class="mtop"><span id="mcat"></span><span class="pts" id="mpts"></span></div>
+  <div class="who" id="mwho"></div>
+  <div class="q" id="mq"></div>
+  <div id="mtext"></div>
+  <div class="pic" id="mpic"></div>
+  <div class="opts" id="mopts"></div>
+  <div class="ans" id="mans"></div>
+  <div class="btns" id="b1">
+    <button class="say" id="bsay">🔊 Listen</button>
+    <button class="say hidden" id="bagain">🔁 Again, clearly</button>
+    <button class="say hidden" id="bspell">🔤 Spell it</button>
+    <button class="timer hidden" id="btimer">⏱</button>
+    <button class="hint" id="bhint">💡 Hint</button>
+    <button class="reveal" id="bshow">👀 Answer</button>
+  </div>
+  <div class="btns hidden" id="b2">
+    <button class="yes" id="byes">✓ Right!</button>
+    <button class="nope" id="bno">✗ Not yet</button>
+    <button class="bonus" id="bsent">⭐ +50 full sentence</button>
+    <button class="bonus" id="bphr">💬 +50 Sorry? / Can you spell it?…</button>
+  </div>
+</div></div>
+
+<div class="ov" id="endov"><div class="modal end">
+  <h2>🏆</h2><h2 id="endt"></h2><div class="q" id="ends"></div>
+  <div class="btns"><button class="reveal" id="again">Play again</button></div>
+</div></div>
+
+<script>
+/* ================= SPEECH: Gemini voice via shared Supabase proxy, browser en-GB male fallback ================= */
+const AI_PROXY="https://fnmxgojqdenmtobzlnhi.supabase.co/functions/v1/gemini";
+const TTS_MODEL="gemini-2.5-flash-preview-tts",TTS_VOICE="Puck";
+let soundOn=true,voice=null,aiVoice=true,aiFails=0,AC=null,curSrc=null,spTok=0;const ttsCache=new Map();
+function pickVoice(){const v=speechSynthesis.getVoices(),gb=v.filter(x=>/en-GB/i.test(x.lang)),M=/\bmale|daniel|george|ryan|arthur|oliver|thomas|google uk english male/i;
+ voice=gb.find(x=>M.test(x.name)&&!/female/i.test(x.name))||gb[0]||v.find(x=>/^en/i.test(x.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function ensureAC(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function clean(t){return t.replace(/[^\w\s',.!?\-]/g,' ').replace(/\s+/g,' ').trim()}
+function stopSpeech(){spTok++;try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;if(window.speechSynthesis)speechSynthesis.cancel()}
+function ttsFetch(t){if(ttsCache.has(t))return ttsCache.get(t);
+ const p=(async()=>{if(!AC)throw new Error('no audio');const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(AI_PROXY+'?forceFunctionRegion=us-east-1&model='+TTS_MODEL,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+    body:JSON.stringify({model:TTS_MODEL,contents:[{parts:[{text:'Read aloud clearly, in a warm, friendly British English accent, for a young child learning English: '+t}]}],
+     generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:TTS_VOICE}}}}})});
+   const j=await r.json(),part=j&&j.candidates&&j.candidates[0].content.parts.find(x=>x.inlineData);
+   if(!r.ok||!part)throw new Error('no audio');
+   const rate=+((/rate=(\d+)/.exec(part.inlineData.mimeType)||[0,24000])[1]),bin=atob(part.inlineData.data),n=bin.length>>1,buf=AC.createBuffer(1,n,rate),ch=buf.getChannelData(0);
+   for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v&0x8000)v-=0x10000;ch[i]=v/32768}
+   return buf}finally{clearTimeout(to)}})();
+ ttsCache.set(t,p);p.then(()=>{aiFails=0},()=>{ttsCache.delete(t);if(++aiFails>=2)aiVoice=false});return p}
+function browserSpeak(t,mode){if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang='en-GB';
+ u.rate=mode==='fast'?1.9:.85;u.volume=mode==='quiet'?.12:1;speechSynthesis.speak(u)}
+/* mode: normal | fast (sped up) | quiet (very quiet, muffled) */
+function speak(t,mode){if(!soundOn||!t)return;t=clean(t);if(!t)return;stopSpeech();const tok=spTok;mode=mode||'normal';
+ if(aiVoice&&AC){ttsFetch(t).then(buf=>{if(tok!==spTok)return;const s=AC.createBufferSource();s.buffer=buf;let node=s;
+   if(mode==='fast')s.playbackRate.value=1.85;
+   if(mode==='quiet'){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=AC.createGain();g.gain.value=.22;s.connect(f);f.connect(g);node=g}
+   node.connect(AC.destination);curSrc=s;s.start()},()=>{if(tok===spTok)browserSpeak(t,mode)})}
+ else browserSpeak(t,mode)}
+function prefetch(t){if(soundOn&&aiVoice&&AC&&t)ttsFetch(clean(t)).catch(()=>{})}
+
+/* ================= QUESTIONS ================= */
+function scene(items){return '<div class="scene">'+items.map(i=>'<span style="left:'+i[1]+'px;font-size:'+(i[2]||80)+'px;'+(i[3]||'')+'">'+i[0]+'</span>').join('')+'</div>'}
+const CATS=[
+{icon:'🚲',name:'Activities',qs:[
+ {q:'What can he do?',pic:'🏇',say:'Look! What can he do?',a:'He can ride a horse.'},
+ {q:'Odd one out!',opts:['skate','swim','bike','skateboard'],say:'Which one is different? Skate, swim, bike, skateboard.',a:'bike — it is a thing, not an action.'},
+ {q:'Ride a … or play …? Say all 4!',pic:'🚲 🐴 🎾 ⚽',say:'Ride a, or play? Say all four!',timer:20,a:'ride a bike · ride a horse · play tennis · play football'},
+ {q:'Tell us: 3 things you CAN do and 2 things you CAN\'T do.',pic:'👍👍👍 👎👎',say:'Tell us! Three things you can do, and two things you can\'t do.',timer:40,a:'I can … I can … I can … I can\'t … I can\'t …'}]},
+{icon:'👍',name:'Can / Can\'t',qs:[
+ {q:'Listen. 👍 or 👎?',pic:'🏊',say:'I can\'t swim.',opts:['👍','👎'],a:'👎 I can\'t swim.'},
+ {q:'Correct it!',text:'He can rides a bike.',say:'Correct it! He can rides a bike.',a:'He can ride a bike.'},
+ {q:'Ask and answer!',pic:'👧 ⛸️ <span class="ex">❌</span>',say:'Look! Ask and answer!',a:'Can she skate? — No, she can\'t.'},
+ {q:'Ask the other player 3 questions «Can you…?» Then tell us about them.',pic:'🗣️ ❓❓❓',say:'Ask the other player three questions. Can you? Then tell us about them.',timer:60,a:'Can you…? … He / She can … He / She can\'t …'}]},
+{icon:'📍',name:'Where is it?',qs:[
+ {q:'Where\'s the cat?',pic:scene([['📦',60,90],['🐱',190,70]]),say:'Where\'s the cat?',a:'It\'s next to the box.'},
+ {q:'Where\'s the cat?',pic:scene([['📦',120,110],['🐱',150,60,'bottom:-4px;z-index:2']]),say:'Where\'s the cat?',a:'It\'s in front of the box.'},
+ {q:'Where\'s the cat?',pic:scene([['🐱',150,60,'bottom:72px;z-index:0'],['📦',120,110,'z-index:1']]),say:'Where\'s the cat? Look carefully!',a:'It\'s behind the box.'},
+ {q:'Where are the teddies?',pic:scene([['🛏️',0,110],['🧸',130,52],['🧸',175,52],['📦',235,90]]),say:'Where are the teddies?',a:'They\'re between the bed and the box.'}]},
+{icon:'🔤',name:'Sounds a e i o u',qs:[
+ {q:'Listen. Which word?',opts:['cat','cut'],say:'cut',a:'cut ✂️'},
+ {q:'Odd sound out!',opts:['bed','red','pig','ten'],say:'Bed, red, pig, ten.',a:'pig — it has got /ɪ/'},
+ {q:'Read it fast!',text:'Ten pigs can\'t get on the bus.',timer:8,say:'Ten pigs can\'t get on the bus.',noAuto:true,a:'Ten pigs can\'t get on the bus. 🐷🚌'},
+ {q:'Make a funny sentence with these words!',text:'dog · box · hop',pic:'🐶 📦',say:'Make a funny sentence! Dog, box, hop.',a:'A dog can hop on a box.'}]},
+{icon:'🛴',name:'Outdoor toys',qs:[
+ {q:'What is it?',mode:'quiet',say:'It has got two small wheels. It is fast and easy to ride.',twist:'Sorry?',a:'A scooter. 🛴'},
+ {q:'Which toy is for two children?',opts:['bike','scooter','skates','swing'],say:'Which toy is for two children?',a:'The swing. There are two seats.'},
+ {q:'a or an?',text:'___ orange bike · ___ scooter · ___ umbrella',say:'A or an? Orange bike. Scooter. Umbrella.',a:'an orange bike · a scooter · an umbrella'},
+ {q:'Sell a toy! Say 3 sentences.',text:'This is a perfect … · It has got … · You can …',pic:'🛴 🚲 ⛸️',say:'Sell a toy! Say three sentences.',timer:40,a:'This is a perfect bike. It has got big wheels. You can ride it in the park.'}]},
+{icon:'💬',name:'Classroom phrases',qs:[
+ {q:'Listen. What do you say first?',mode:'quiet',say:'Can you ride a bike?',twist:'Sorry?',after:'Now answer the question!',a:'Sorry? … Yes, I can. / No, I can\'t.'},
+ {q:'Listen. What do you say first?',mode:'fast',say:'Can you play tennis with your mum on Sunday?',twist:'Speak more slowly, please.',after:'Now answer the question!',a:'Speak more slowly, please. … Yes, I can. / No, I can\'t.'},
+ {q:'You don\'t know this word. Ask!',pic:'🪁',say:'Look! You don\'t know this word. Ask!',reveal:'It\'s a kite.',a:'What\'s this in English? — It\'s a kite.'},
+ {q:'Listen and write the word! Ask for help first.',pic:'☂️ ✏️',say:'Listen and write the word. Umbrella.',spell:'U. M. B. R. E. L. L. A.',a:'Can you spell it? — U-M-B-R-E-L-L-A'}]}
+];
+
+/* ================= GAME ================= */
+let score=[0,0],turn=0,done={},cur=null,tmr=null;
+const $=i=>document.getElementById(i);
+const nm=i=>$('p'+i).querySelector('.nm').textContent;
+const TOTAL=CATS.length*4;
+function build(){const b=$('board');b.innerHTML='';
+ CATS.forEach(c=>b.insertAdjacentHTML('beforeend','<div class="cat"><span>'+c.icon+'</span>'+c.name+'</div>'));
+ for(let r=0;r<4;r++)CATS.forEach((c,ci)=>{const k=ci+'-'+r,t=document.createElement('button');t.className='tile';t.textContent=(r+1)*100;
+  if(done[k])t.classList.add('done',done[k]);else t.onclick=()=>open(ci,r);b.appendChild(t)})}
+function paint(){for(let i=0;i<2;i++){$('s'+i).textContent=score[i];$('p'+i).classList.toggle('on',i===(cur?cur.ans:turn))}}
+function stopTimer(){clearInterval(tmr);tmr=null;const q=cur&&cur.q;$('btimer').textContent='⏱ '+(q&&q.timer||'')}
+function open(ci,r){ensureAC();const c=CATS[ci],q=c.qs[r];cur={ci,r,q,ans:turn,stolen:false,bonus:0};
+ $('mcat').textContent=c.icon+' '+c.name;$('mpts').textContent=(r+1)*100;
+ $('mwho').textContent=nm(turn)+', it\'s your question!';
+ $('mq').textContent=q.q;
+ $('mtext').innerHTML=q.text?'<div class="text">'+q.text+'</div>':'';
+ $('mpic').innerHTML=q.pic||'';$('mpic').classList.toggle('hidden',!q.pic);
+ $('mopts').innerHTML='';$('mans').textContent='';
+ $('bhint').classList.toggle('hidden',!q.opts);
+ $('bagain').classList.toggle('hidden',!q.twist&&!q.reveal);$('bagain').textContent=q.reveal?'🔊 What is it?':'🔁 Again, clearly';
+ $('bspell').classList.toggle('hidden',!q.spell);
+ $('btimer').classList.toggle('hidden',!q.timer);stopTimer();
+ ['bsent','bphr'].forEach(id=>$(id).classList.remove('used'));
+ $('b1').classList.remove('hidden');$('b2').classList.add('hidden');$('ov').classList.add('show');paint();
+ if(q.reveal)prefetch(q.reveal);if(q.spell)prefetch(q.spell);if(q.twist)prefetch(q.say);
+ if(q.opts)$('mopts').innerHTML=q.opts.map(o=>'<span>'+o+'</span>').join('');
+ if(!q.noAuto)setTimeout(()=>speak(q.say,q.mode),350)}
+$('bsay').onclick=()=>{ensureAC();speak(cur.q.say,cur.q.mode)};
+$('bagain').onclick=()=>{ensureAC();const q=cur.q;if(q.reveal){speak(q.reveal);return}speak(q.say,'normal');if(q.after)$('mwho').textContent=q.after};
+$('bspell').onclick=()=>{ensureAC();speak(cur.q.spell)};
+$('bhint').onclick=()=>{const o=$('mopts');o.innerHTML=o.innerHTML?'':cur.q.opts.map(x=>'<span>'+x+'</span>').join('')};
+$('btimer').onclick=()=>{if(tmr){stopTimer();return}let s=cur.q.timer;$('btimer').textContent='⏱ '+s;
+ tmr=setInterval(()=>{s--;$('btimer').textContent='⏱ '+s;if(s<=0){stopTimer();$('btimer').textContent='⏰ Time!'}},1000)};
+$('bshow').onclick=()=>{stopTimer();$('mans').textContent=cur.q.a;$('b1').classList.add('hidden');$('b2').classList.remove('hidden');
+ speak(cur.q.a.replace(/[—·…]/g,'. ').replace(/-/g,' ').replace(/\/.*?\//g,''))};
+$('bsent').onclick=function(){cur.bonus+=50;this.classList.add('used');burst(5)};
+$('bphr').onclick=function(){cur.bonus+=50;this.classList.add('used');burst(5)};
+function close(){stopSpeech();stopTimer();$('ov').classList.remove('show');cur=null;turn=1-turn;build();paint();
+ if(Object.keys(done).length===TOTAL)setTimeout(end,600)}
+$('byes').onclick=()=>{done[cur.ci+'-'+cur.r]='win';score[cur.ans]+=(cur.r+1)*100+cur.bonus;burst(12);close()};
+$('bno').onclick=()=>{
+ if(!cur.stolen){cur.stolen=true;score[cur.ans]+=cur.bonus;cur.bonus=0;cur.ans=1-cur.ans;
+  $('mwho').textContent=nm(cur.ans)+', can you do it? Try!';$('mans').textContent='';
+  $('b2').classList.add('hidden');$('b1').classList.remove('hidden');['bsent','bphr'].forEach(id=>$(id).classList.remove('used'));paint();return}
+ done[cur.ci+'-'+cur.r]='lose';score[cur.ans]+=cur.bonus;close()};
+$('bx').onclick=()=>{stopSpeech();stopTimer();$('ov').classList.remove('show');cur=null;paint()};
+function end(){const t=score[0]===score[1]?'Draw! Great job, both!':(score[0]>score[1]?nm(0):nm(1))+' wins!';
+ $('endt').textContent=t;$('ends').textContent=nm(0)+': '+score[0]+'   ·   '+nm(1)+': '+score[1];$('endov').classList.add('show');burst(40)}
+function burst(n){const e=['⭐','🎉','✨','🌟','🚲'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';d.textContent=e[i%5];d.style.left=Math.random()*100+'vw';d.style.animationDuration=(1.5+Math.random()*2)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+function reset(){score=[0,0];turn=0;done={};cur=null;build();paint();$('endov').classList.remove('show')}
+$('reset').onclick=()=>{if(confirm('Start a new game?'))reset()};
+$('again').onclick=reset;
+$('snd').onclick=function(){soundOn=!soundOn;this.textContent=soundOn?'🔊 On':'🔇 Off';if(!soundOn)stopSpeech()};
+[0,1].forEach(i=>{$('p'+i).onclick=()=>{const v=prompt('Name:',nm(i));if(v)$('p'+i).querySelector('.nm').textContent=v.slice(0,14)}});
+build();paint();
+</script>
+</body>
+</html>
