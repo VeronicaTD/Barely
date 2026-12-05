@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skills Test 1 — Listening</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffe6e6;--ink:#2b2340;--a:#ff7a8a;--b:#5bb8ff;--ok:#3cc47c;--gold:#ffc83d;--vio:#8f7cff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Baloo 2',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:16px 20px 6px;max-width:980px;margin:0 auto}
+h1{margin:0;font-size:32px;font-weight:800}
+h1 span{color:var(--a)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{background:#fff;border-radius:14px;padding:6px 12px;font-size:17px;font-weight:700;cursor:pointer;user-select:none}
+.tools button{font:inherit;font-size:17px;font-weight:700;border:0;border-radius:14px;padding:6px 14px;background:#fff;cursor:pointer}
+.load{max-width:980px;margin:0 auto 6px;padding:0 20px;font-size:15px;color:#8a7d99;min-height:22px}
+.bar{height:6px;background:#fff;border-radius:6px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+main{max-width:980px;margin:0 auto;padding:6px 20px 30px;display:grid;gap:16px}
+.card{background:#fff;border-radius:24px;padding:16px 20px;box-shadow:0 6px 0 #f5c2c8}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.num{width:46px;height:46px;border-radius:50%;background:var(--a);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.ttl{font-size:26px;font-weight:800;flex:1;min-width:180px}
+.play{font:inherit;font-size:20px;font-weight:800;border:0;border-radius:16px;padding:8px 20px;background:var(--vio);color:#fff;cursor:pointer}
+.play.on{background:var(--gold);color:var(--ink)}
+.items{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.items .lab{font-size:16px;color:#8a7d99;font-weight:700;margin-right:4px}
+.it{font:inherit;width:54px;height:54px;border-radius:16px;border:3px solid #ffd0d6;background:#fff6f7;font-size:24px;font-weight:800;color:var(--ink);cursor:pointer;transition:.15s}
+.it:hover{transform:translateY(-2px)}
+.it.now{background:var(--gold);border-color:var(--gold);animation:pulse 1s infinite}
+.it.done{border-color:var(--ok)}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.ex{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:6px 12px;background:#eef6ff;color:var(--ink);cursor:pointer;margin-left:auto}
+@media(max-width:600px){h1{font-size:24px}.ttl{font-size:20px}.it{width:44px;height:44px;font-size:20px}.play{font-size:17px;padding:7px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎧 Skills Test 1 — <span>Listening</span></h1>
+  <div class="tools">
+    <label><input type="checkbox" id="twice" checked> Play each twice</label>
+    <button id="stop">⏹ Stop</button>
+  </div>
+</header>
+<div class="load"><span id="ltxt">Getting the voices ready…</span><div class="bar"><i id="lbar"></i></div></div>
+<main id="main"></main>
+
+<script>
+/* ===== voices: Gemini TTS via shared Supabase proxy; browser en-GB fallback ===== */
+const AI_PROXY="https://fnmxgojqdenmtobzlnhi.supabase.co/functions/v1/gemini";
+const TTS_MODEL="gemini-2.5-flash-preview-tts";
+const ANN={voice:'Charon',style:'Read clearly and calmly, like a friendly British English exam announcer'};
+const BOY1={voice:'Puck',style:'Say this cheerfully and naturally, like a young British boy about eight years old'};
+const BOY2={voice:'Fenrir',style:'Say this happily and naturally, like a young British boy about eight years old'};
+const GIRL1={voice:'Leda',style:'Say this cheerfully and naturally, like a young British girl about eight years old'};
+const GIRL2={voice:'Aoede',style:'Say this brightly and naturally, like a young British girl about eight years old'};
+
+/* each clip: {say:[[speakerName, voiceObj, text], ...]} — 1 or 2 speakers */
+const TRACKS=[
+ {n:1,title:'Listen and number.',intro:'Track one. Listen and number.',items:[
+  {say:[['Ben',BOY1,"I'm Ben. Tennis? No, I can't play tennis. But I can skate!"]]},
+  {say:[['Sam',BOY2,"Hi, I'm Sam. I can't play football. I can ride a bike. Look!"]]},
+  {say:[['Lily',GIRL1,"My name's Lily. I can't play tennis, but I can skateboard."]]},
+  {say:[['Lucy',GIRL2,"I'm Lucy. I can't ride a bike, but I can play football with my brother."]]},
+  {say:[['Max',BOY1,"I'm Max. I can't ride a horse. I can play tennis with my dad."]]},
+  {say:[['Kate',GIRL1,"Hello, I'm Kate. I love animals. I can ride a horse!"]]}]},
+ {n:2,title:'Listen and tick.',intro:'Track two. Listen and tick.',items:[
+  {say:[['Mum',{voice:'Kore'},"Are you hot, Tom?"],['Tom',BOY1,"No, I'm not hot. I'm cold! Where's my coat?"]]},
+  {say:[['Dad',{voice:'Charon'},"Is Anna sad?"],['Girl',GIRL1,"No, she isn't. Look! She's happy."]]},
+  {say:[['Mum',{voice:'Kore'},"Are you hungry, Jack?"],['Jack',BOY2,"No, I'm not. I'm thirsty. Can I have some water, please?"]]},
+  {say:[['Girl',GIRL2,"Is Dad angry?"],['Mum',{voice:'Kore'},"No, he isn't angry. He's tired. He's in bed."]]},
+  {say:[['Boy',BOY1,"Are they scared?"],['Teacher',{voice:'Kore'},"No, they aren't scared. They're brave!"]]},
+  {say:[['Dad',{voice:'Charon'},"Are you happy?"],['Girl',GIRL1,"No, I'm not. I'm cold. It's snowing!"]]}]},
+ {n:3,title:'Listen and put.',intro:'Track three. Listen and put the things in the room.',gap:7,items:[
+  {say:[['A',ANN,"The cat is under the bed."]]},
+  {say:[['A',ANN,"The ball is next to the box."]]},
+  {say:[['A',ANN,"The teddy is behind the chair."]]},
+  {say:[['A',ANN,"The bag is in front of the door."]]},
+  {say:[['A',ANN,"The book is between the lamp and the computer."]]}]}
+];
+const NUMW=['one','two','three','four','five','six'];
+
+let AC=null,curSrc=null,tok=0,aiOK=true,aiFails=0;const cache=new Map();
+function ensureAC(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function keyOf(say){return JSON.stringify(say.map(s=>[s[0],s[1].voice,s[2]]))}
+function body(say){
+ if(say.length===1){const [nm,v,t]=say[0];
+  return {model:TTS_MODEL,contents:[{parts:[{text:(v.style||'Say this clearly and naturally in a British English accent')+': '+t}]}],
+   generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:v.voice}}}}}}
+ const names=say.map(s=>s[0]),uniq=[...new Set(names)];
+ const kid=say.filter(s=>s[1].style&&/child|boy|girl/.test(s[1].style)).map(s=>s[0]);
+ const txt='TTS the following short conversation for children learning English. Speak clearly and naturally with British English accents'+(kid.length?('. '+[...new Set(kid)].join(' and ')+' is a young child about eight years old'):'')+':\n'+say.map(s=>s[0]+': '+s[2]).join('\n');
+ return {model:TTS_MODEL,contents:[{parts:[{text:txt}]}],
+  generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:uniq.map(n=>({speaker:n,voiceConfig:{prebuiltVoiceConfig:{voiceName:say.find(s=>s[0]===n)[1].voice}}}))}}}}}
+function fetchClip(say){const k=keyOf(say);if(cache.has(k))return cache.get(k);
+ const p=(async()=>{ensureAC();if(!AC)throw new Error('no audio');
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch(AI_PROXY+'?forceFunctionRegion=us-east-1&model='+TTS_MODEL,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify(body(say))});
+   const j=await r.json(),part=j&&j.candidates&&j.candidates[0].content.parts.find(x=>x.inlineData);
+   if(!r.ok||!part)throw new Error('no audio');
+   const rate=+((/rate=(\d+)/.exec(part.inlineData.mimeType)||[0,24000])[1]),bin=atob(part.inlineData.data),n=bin.length>>1,buf=AC.createBuffer(1,n,rate),ch=buf.getChannelData(0);
+   for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v&0x8000)v-=0x10000;ch[i]=v/32768}
+   return buf}finally{clearTimeout(to)}})();
+ cache.set(k,p);p.then(()=>{aiFails=0},()=>{cache.delete(k);if(++aiFails>=3)aiOK=false});return p}
+
+/* browser fallback */
+let bVoices=[];function loadV(){bVoices=speechSynthesis.getVoices()}if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function pickBV(v){const gb=bVoices.filter(x=>/en-GB/i.test(x.lang)),en=gb.length?gb:bVoices.filter(x=>/^en/i.test(x.lang));
+ const fem=/female|libby|sonia|hazel|susan|kate|serena|martha|google uk english female/i;const girl=['Leda','Aoede','Kore'].includes(v.voice);
+ return en.find(x=>girl?fem.test(x.name):!fem.test(x.name))||en[0]||null}
+function bSay(say,my){return new Promise(res=>{if(!('speechSynthesis' in window))return res();let i=0;const next=()=>{if(my!==tok||i>=say.length)return res();const [n,v,t]=say[i++];
+ const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const bv=pickBV(v);if(bv)u.voice=bv;u.rate=.85;u.pitch=v.style&&/child|boy|girl/.test(v.style)?1.35:1;u.onend=()=>setTimeout(next,350);u.onerror=()=>next();speechSynthesis.speak(u)};next()})}
+
+function playBuf(buf,my){return new Promise(res=>{if(my!==tok)return res();const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);curSrc=s;s.onended=()=>res();s.start()})}
+async function playSay(say,my){if(aiOK){try{const b=await fetchClip(say);if(my!==tok)return;await playBuf(b,my);return}catch(e){}}await bSay(say,my)}
+const wait=(s,my)=>new Promise(r=>setTimeout(r,s*1000));
+function stopAll(){tok++;try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;if(window.speechSynthesis)speechSynthesis.cancel();
+ document.querySelectorAll('.it.now').forEach(b=>b.classList.remove('now'));document.querySelectorAll('.play.on').forEach(b=>{b.classList.remove('on');b.textContent='▶ Play all'})}
+
+function annNum(i){return [['A',ANN,'Number '+NUMW[i]+'.']]}
+async function playItem(t,i,my,withNum){const btn=document.getElementById('it'+t.n+'-'+i);btn.classList.add('now');
+ const twice=document.getElementById('twice').checked;
+ if(withNum!==false){await playSay(annNum(i),my);await wait(.5)}
+ if(my!==tok)return;await playSay(t.items[i].say,my);
+ if(twice&&my===tok){await wait(2.5);if(my===tok)await playSay(t.items[i].say,my)}
+ btn.classList.remove('now');if(my===tok)btn.classList.add('done')}
+async function playTrack(t,btn){stopAll();ensureAC();const my=tok;btn.classList.add('on');btn.textContent='⏸ Playing…';
+ await playSay([['A',ANN,t.intro]],my);await wait(1);
+ for(let i=0;i<t.items.length&&my===tok;i++){await playItem(t,i,my);if(my===tok)await wait(t.gap||4)}
+ if(my===tok){btn.classList.remove('on');btn.textContent='▶ Play all'}}
+
+const main=document.getElementById('main');
+TRACKS.forEach(t=>{const c=document.createElement('div');c.className='card';
+ c.innerHTML='<div class="top"><div class="num">'+t.n+'</div><div class="ttl">'+t.title+'</div><button class="play" id="pl'+t.n+'">▶ Play all</button></div>'+
+ '<div class="items"><span class="lab">Play one:</span>'+t.items.map((_,i)=>'<button class="it" id="it'+t.n+'-'+i+'">'+(i+1)+'</button>').join('')+'<button class="ex" id="ex'+t.n+'">🔊 Example</button></div>';
+ main.appendChild(c);
+ c.querySelector('#pl'+t.n).onclick=function(){if(this.classList.contains('on')){stopAll();return}playTrack(t,this)};
+ t.items.forEach((_,i)=>{c.querySelector('#it'+t.n+'-'+i).onclick=async()=>{stopAll();ensureAC();const my=tok;await playItem(t,i,my)}});
+ c.querySelector('#ex'+t.n).onclick=async()=>{stopAll();ensureAC();const my=tok;await playSay([['A',ANN,t.intro]],my)}});
+document.getElementById('stop').onclick=stopAll;
+
+/* prefetch everything after first user tap (audio context needs a gesture) or right away if allowed */
+let pre=false;async function prefetchAll(){if(pre)return;pre=true;ensureAC();if(!AC)return;
+ const all=[[['A',ANN,'Number one.']]];NUMW.forEach(w=>all.push([['A',ANN,'Number '+w+'.']]));TRACKS.forEach(t=>{all.push([['A',ANN,t.intro]]);t.items.forEach(it=>all.push(it.say))});
+ const uniq=[...new Map(all.map(s=>[keyOf(s),s])).values()];let done=0,fail=0;const L=document.getElementById('ltxt'),B=document.getElementById('lbar');
+ const upd=()=>{B.style.width=Math.round(done/uniq.length*100)+'%';L.textContent=done<uniq.length?'Getting the voices ready… '+done+' / '+uniq.length:(fail?'Ready (some clips will use the computer voice).':'✅ All voices ready!')};upd();
+ let q=0;const worker=async()=>{while(q<uniq.length){const s=uniq[q++];try{await fetchClip(s)}catch(e){fail++}done++;upd()}};
+ await Promise.all([worker(),worker(),worker()])}
+document.addEventListener('pointerdown',prefetchAll,{once:true});
+setTimeout(()=>{try{ensureAC();if(AC&&AC.state==='running')prefetchAll();else document.getElementById('ltxt').textContent='Tap anywhere to get the voices ready.'}catch(e){}},300);
+</script>
+</body>
+</html>
