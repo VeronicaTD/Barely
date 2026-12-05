@@ -51,28 +51,30 @@ main{max-width:980px;margin:0 auto;padding:6px 20px 30px;display:grid;gap:16px}
 /* ===== voices: Gemini TTS via shared Supabase proxy; browser en-GB fallback ===== */
 const AI_PROXY="https://fnmxgojqdenmtobzlnhi.supabase.co/functions/v1/gemini";
 const TTS_MODEL="gemini-2.5-flash-preview-tts";
-const ANN={voice:'Charon',style:'Read clearly and calmly, like a friendly British English exam announcer'};
-const BOY1={voice:'Puck',style:'Say this cheerfully and naturally, like a young British boy about eight years old'};
-const BOY2={voice:'Fenrir',style:'Say this happily and naturally, like a young British boy about eight years old'};
-const GIRL1={voice:'Leda',style:'Say this cheerfully and naturally, like a young British girl about eight years old'};
-const GIRL2={voice:'Aoede',style:'Say this brightly and naturally, like a young British girl about eight years old'};
+const kid=(v,who)=>({voice:v,style:'Say this cheerfully and naturally, like a young British '+who+' about eight years old'});
+const adult=(v,who)=>({voice:v,style:'Say this warmly and naturally, like a British '+who});
+const ANN={voice:'Iapetus',style:'Read clearly and calmly, like a friendly British English exam announcer'};
+/* every person has their own voice */
+const V={Ben:kid('Puck','boy'),Sam:kid('Fenrir','boy'),Lily:kid('Leda','girl'),Lucy:kid('Aoede','girl'),Max:kid('Achird','boy'),Kate:kid('Zephyr','girl'),
+ Mum1:adult('Kore','mum'),Tom:kid('Umbriel','boy'),Dad2:adult('Charon','dad'),Girl2:kid('Laomedeia','girl'),Mum3:adult('Sulafat','mum'),Jack:kid('Zubenelgenubi','boy'),
+ Girl4:kid('Despina','girl'),Mum4:adult('Callirrhoe','mum'),Boy5:kid('Sadachbia','boy'),Teacher:adult('Vindemiatrix','teacher'),Dad6:adult('Orus','dad'),Girl6:kid('Erinome','girl')};
 
 /* each clip: {say:[[speakerName, voiceObj, text], ...]} — 1 or 2 speakers */
 const TRACKS=[
  {n:1,title:'Listen and number.',intro:'Track one. Listen and number.',items:[
-  {say:[['Ben',BOY1,"I'm Ben. Tennis? No, I can't play tennis. But I can skate!"]]},
-  {say:[['Sam',BOY2,"Hi, I'm Sam. I can't play football. I can ride a bike. Look!"]]},
-  {say:[['Lily',GIRL1,"My name's Lily. I can't play tennis, but I can skateboard."]]},
-  {say:[['Lucy',GIRL2,"I'm Lucy. I can't ride a bike, but I can play football with my brother."]]},
-  {say:[['Max',BOY1,"I'm Max. I can't ride a horse. I can play tennis with my dad."]]},
-  {say:[['Kate',GIRL1,"Hello, I'm Kate. I love animals. I can ride a horse!"]]}]},
+  {say:[['Ben',V.Ben,"I'm Ben. Tennis? No, I can't play tennis. But I can skate!"]]},
+  {say:[['Sam',V.Sam,"Hi, I'm Sam. I can't play football. I can ride a bike. Look!"]]},
+  {say:[['Lily',V.Lily,"My name's Lily. I can't play tennis, but I can skateboard."]]},
+  {say:[['Lucy',V.Lucy,"I'm Lucy. I can't ride a bike, but I can play football with my brother."]]},
+  {say:[['Max',V.Max,"I'm Max. I can't ride a horse. I can play tennis with my dad."]]},
+  {say:[['Kate',V.Kate,"Hello, I'm Kate. I love animals. I can ride a horse!"]]}]},
  {n:2,title:'Listen and tick.',intro:'Track two. Listen and tick.',items:[
-  {say:[['Mum',{voice:'Kore'},"Are you hot, Tom?"],['Tom',BOY1,"No, I'm not hot. I'm cold! Where's my coat?"]]},
-  {say:[['Dad',{voice:'Charon'},"Is Anna sad?"],['Girl',GIRL1,"No, she isn't. Look! She's happy."]]},
-  {say:[['Mum',{voice:'Kore'},"Are you hungry, Jack?"],['Jack',BOY2,"No, I'm not. I'm thirsty. Can I have some water, please?"]]},
-  {say:[['Girl',GIRL2,"Is Dad angry?"],['Mum',{voice:'Kore'},"No, he isn't angry. He's tired. He's in bed."]]},
-  {say:[['Boy',BOY1,"Are they scared?"],['Teacher',{voice:'Kore'},"No, they aren't scared. They're brave!"]]},
-  {say:[['Dad',{voice:'Charon'},"Are you happy?"],['Girl',GIRL1,"No, I'm not. I'm cold. It's snowing!"]]}]},
+  {say:[['Mum',V.Mum1,"Are you hot, Tom?"],['Tom',V.Tom,"No, I'm not hot. I'm cold! Where's my coat?"]]},
+  {say:[['Dad',V.Dad2,"Is Anna sad?"],['Girl',V.Girl2,"No, she isn't. Look! She's happy."]]},
+  {say:[['Mum',V.Mum3,"Are you hungry, Jack?"],['Jack',V.Jack,"No, I'm not. I'm thirsty. Can I have some water, please?"]]},
+  {say:[['Girl',V.Girl4,"Is Dad angry?"],['Mum',V.Mum4,"No, he isn't angry. He's tired. He's in bed."]]},
+  {say:[['Boy',V.Boy5,"Are they scared?"],['Teacher',V.Teacher,"No, they aren't scared. They're brave!"]]},
+  {say:[['Dad',V.Dad6,"Are you happy?"],['Girl',V.Girl6,"No, I'm not. I'm cold. It's snowing!"]]}]},
  {n:3,title:'Listen and put.',intro:'Track three. Listen and put the things in the room.',gap:7,items:[
   {say:[['A',ANN,"The cat is under the bed."]]},
   {say:[['A',ANN,"The ball is next to the box."]]},
@@ -90,7 +92,7 @@ function body(say){
   return {model:TTS_MODEL,contents:[{parts:[{text:(v.style||'Say this clearly and naturally in a British English accent')+': '+t}]}],
    generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:v.voice}}}}}}
  const names=say.map(s=>s[0]),uniq=[...new Set(names)];
- const kid=say.filter(s=>s[1].style&&/child|boy|girl/.test(s[1].style)).map(s=>s[0]);
+ const kid=say.filter(s=>s[1].style&&/young British (boy|girl)/.test(s[1].style)).map(s=>s[0]);
  const txt='TTS the following short conversation for children learning English. Speak clearly and naturally with British English accents'+(kid.length?('. '+[...new Set(kid)].join(' and ')+' is a young child about eight years old'):'')+':\n'+say.map(s=>s[0]+': '+s[2]).join('\n');
  return {model:TTS_MODEL,contents:[{parts:[{text:txt}]}],
   generationConfig:{responseModalities:['AUDIO'],speechConfig:{multiSpeakerVoiceConfig:{speakerVoiceConfigs:uniq.map(n=>({speaker:n,voiceConfig:{prebuiltVoiceConfig:{voiceName:say.find(s=>s[0]===n)[1].voice}}}))}}}}}
@@ -108,10 +110,10 @@ function fetchClip(say){const k=keyOf(say);if(cache.has(k))return cache.get(k);
 /* browser fallback */
 let bVoices=[];function loadV(){bVoices=speechSynthesis.getVoices()}if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
 function pickBV(v){const gb=bVoices.filter(x=>/en-GB/i.test(x.lang)),en=gb.length?gb:bVoices.filter(x=>/^en/i.test(x.lang));
- const fem=/female|libby|sonia|hazel|susan|kate|serena|martha|google uk english female/i;const girl=['Leda','Aoede','Kore'].includes(v.voice);
+ const fem=/female|libby|sonia|hazel|susan|kate|serena|martha|google uk english female/i;const girl=['Leda','Aoede','Kore','Zephyr','Laomedeia','Sulafat','Despina','Callirrhoe','Vindemiatrix','Erinome'].includes(v.voice);
  return en.find(x=>girl?fem.test(x.name):!fem.test(x.name))||en[0]||null}
 function bSay(say,my){return new Promise(res=>{if(!('speechSynthesis' in window))return res();let i=0;const next=()=>{if(my!==tok||i>=say.length)return res();const [n,v,t]=say[i++];
- const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const bv=pickBV(v);if(bv)u.voice=bv;u.rate=.85;u.pitch=v.style&&/child|boy|girl/.test(v.style)?1.35:1;u.onend=()=>setTimeout(next,350);u.onerror=()=>next();speechSynthesis.speak(u)};next()})}
+ const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const bv=pickBV(v);if(bv)u.voice=bv;u.rate=.85;u.pitch=v.style&&/young British (boy|girl)/.test(v.style)?1.35:1;u.onend=()=>setTimeout(next,350);u.onerror=()=>next();speechSynthesis.speak(u)};next()})}
 
 function playBuf(buf,my){return new Promise(res=>{if(my!==tok)return res();const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);curSrc=s;s.onended=()=>res();s.start()})}
 async function playSay(say,my){if(aiOK){try{const b=await fetchClip(say);if(my!==tok)return;await playBuf(b,my);return}catch(e){}
