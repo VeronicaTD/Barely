@@ -103,7 +103,7 @@ function fetchClip(say){const k=keyOf(say);if(cache.has(k))return cache.get(k);
    const rate=+((/rate=(\d+)/.exec(part.inlineData.mimeType)||[0,24000])[1]),bin=atob(part.inlineData.data),n=bin.length>>1,buf=AC.createBuffer(1,n,rate),ch=buf.getChannelData(0);
    for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v&0x8000)v-=0x10000;ch[i]=v/32768}
    return buf}finally{clearTimeout(to)}})();
- cache.set(k,p);p.then(()=>{aiFails=0},()=>{cache.delete(k);if(++aiFails>=3)aiOK=false});return p}
+ cache.set(k,p);p.then(()=>{aiFails=0},()=>{cache.delete(k);if(say.length===1&&++aiFails>=3)aiOK=false});return p}
 
 /* browser fallback */
 let bVoices=[];function loadV(){bVoices=speechSynthesis.getVoices()}if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
@@ -114,7 +114,9 @@ function bSay(say,my){return new Promise(res=>{if(!('speechSynthesis' in window)
  const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const bv=pickBV(v);if(bv)u.voice=bv;u.rate=.85;u.pitch=v.style&&/child|boy|girl/.test(v.style)?1.35:1;u.onend=()=>setTimeout(next,350);u.onerror=()=>next();speechSynthesis.speak(u)};next()})}
 
 function playBuf(buf,my){return new Promise(res=>{if(my!==tok)return res();const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);curSrc=s;s.onended=()=>res();s.start()})}
-async function playSay(say,my){if(aiOK){try{const b=await fetchClip(say);if(my!==tok)return;await playBuf(b,my);return}catch(e){}}await bSay(say,my)}
+async function playSay(say,my){if(aiOK){try{const b=await fetchClip(say);if(my!==tok)return;await playBuf(b,my);return}catch(e){}
+ if(say.length>1&&aiOK){for(const line of say){if(my!==tok)return;await playSay([line],my);await wait(.3)}return}}
+ await bSay(say,my)}
 const wait=(s,my)=>new Promise(r=>setTimeout(r,s*1000));
 function stopAll(){tok++;try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;if(window.speechSynthesis)speechSynthesis.cancel();
  document.querySelectorAll('.it.now').forEach(b=>b.classList.remove('now'));document.querySelectorAll('.play.on').forEach(b=>{b.classList.remove('on');b.textContent='▶ Play all'})}
@@ -146,7 +148,7 @@ let pre=false;async function prefetchAll(){if(pre)return;pre=true;ensureAC();if(
  const all=[[['A',ANN,'Number one.']]];NUMW.forEach(w=>all.push([['A',ANN,'Number '+w+'.']]));TRACKS.forEach(t=>{all.push([['A',ANN,t.intro]]);t.items.forEach(it=>all.push(it.say))});
  const uniq=[...new Map(all.map(s=>[keyOf(s),s])).values()];let done=0,fail=0;const L=document.getElementById('ltxt'),B=document.getElementById('lbar');
  const upd=()=>{B.style.width=Math.round(done/uniq.length*100)+'%';L.textContent=done<uniq.length?'Getting the voices ready… '+done+' / '+uniq.length:(fail?'Ready (some clips will use the computer voice).':'✅ All voices ready!')};upd();
- let q=0;const worker=async()=>{while(q<uniq.length){const s=uniq[q++];try{await fetchClip(s)}catch(e){fail++}done++;upd()}};
+ let q=0;const worker=async()=>{while(q<uniq.length){const s=uniq[q++];try{await fetchClip(s)}catch(e){if(s.length>1){try{for(const l of s)await fetchClip([l])}catch(e2){fail++}}else fail++}done++;upd()}};
  await Promise.all([worker(),worker(),worker()])}
 document.addEventListener('pointerdown',prefetchAll,{once:true});
 setTimeout(()=>{try{ensureAC();if(AC&&AC.state==='running')prefetchAll();else document.getElementById('ltxt').textContent='Tap anywhere to get the voices ready.'}catch(e){}},300);
