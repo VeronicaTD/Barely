@@ -136,7 +136,7 @@ async function playTrack(t,btn){stopAll();ensureAC();const my=tok;btn.classList.
 const main=document.getElementById('main');
 TRACKS.forEach(t=>{const c=document.createElement('div');c.className='card';
  c.innerHTML='<div class="top"><div class="num">'+t.n+'</div><div class="ttl">'+t.title+'</div><button class="play" id="pl'+t.n+'">▶ Play all</button></div>'+
- '<div class="items"><span class="lab">Play one:</span>'+t.items.map((_,i)=>'<button class="it" id="it'+t.n+'-'+i+'">'+(i+1)+'</button>').join('')+'<button class="ex" id="ex'+t.n+'">🔊 Example</button></div>';
+ '<div class="items"><span class="lab">Play one:</span>'+t.items.map((_,i)=>'<button class="it" id="it'+t.n+'-'+i+'">'+(i+1)+'</button>').join('')+'<button class="ex" id="ex'+t.n+'">🔊 Instruction</button></div>';
  main.appendChild(c);
  c.querySelector('#pl'+t.n).onclick=function(){if(this.classList.contains('on')){stopAll();return}playTrack(t,this)};
  t.items.forEach((_,i)=>{c.querySelector('#it'+t.n+'-'+i).onclick=async()=>{stopAll();ensureAC();const my=tok;await playItem(t,i,my)}});
